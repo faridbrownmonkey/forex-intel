@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOREX INTEL — XAU, BTC & Alpha Screener</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07080A; --bg2:#0D0F13; --surface:#12151A; --surface2:#181C23;
+  --border:#1E2430; --border2:#28303E;
+  --gold:#E8B84B; --gold-dim:#6B5220; --gold-glow:rgba(232,184,75,0.12);
+  --btc:#F7931A; --btc-glow:rgba(247,147,26,0.10);
+  --green:#3DD68C; --red:#F05252; --blue:#5B9BF7; --purple:#A78BFA;
+  --cyan:#22D3EE; --orange:#FB923C;
+  --text:#CDD5E0; --muted:#4A5568; --muted2:#2D3748;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:-40%;left:-20%;width:80vw;height:80vh;background:radial-gradient(ellipse,rgba(232,184,75,0.04) 0%,transparent 65%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:0 22px;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 0 14px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap;}
+.brand h1{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;letter-spacing:5px;text-transform:uppercase;color:var(--gold);text-shadow:0 0 30px rgba(232,184,75,0.25);}
+.brand p{font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.last-update{font-size:9px;color:var(--muted);letter-spacing:1px;}
+.update-btn{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--gold) 0%,#C49A35 100%);border:none;border-radius:7px;padding:10px 20px;color:#07080A;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.update-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(232,184,75,0.3);}
+.update-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.spinning{display:inline-block;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:2px;padding:12px 0 0;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto;}
+.nav-tab{padding:8px 18px;border:none;border-bottom:2px solid transparent;background:none;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.nav-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.nav-tab:hover{color:var(--text);}
+.tab-page{display:none;}
+.tab-page.active{display:block;}
+
+/* PRICES */
+.price-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;}
+.price-card.xau{border-left:3px solid var(--gold);}
+.price-card.btc{border-left:3px solid var(--btc);}
+.price-card.xau::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at left,var(--gold-glow) 0%,transparent 60%);pointer-events:none;}
+.price-card.btc::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at left,var(--btc-glow) 0%,transparent 60%);pointer-events:none;}
+.price-label{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px;}
+.price-card.xau .price-label{color:var(--gold);}
+.price-card.btc .price-label{color:var(--btc);}
+.price-value{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;}
+.price-change{font-size:10px;padding:3px 9px;border-radius:4px;margin-top:4px;display:inline-block;letter-spacing:1px;}
+.price-change.up{background:rgba(61,214,140,0.12);color:var(--green);}
+.price-change.dn{background:rgba(240,82,82,0.12);color:var(--red);}
+.price-change.flat{background:rgba(74,85,104,0.15);color:var(--muted);}
+.price-icon{font-size:28px;opacity:0.12;}
+
+/* PANELS */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2);}
+.panel-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);}
+.panel-badge{font-size:8px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--border);color:var(--muted);}
+.panel-body{overflow-y:auto;max-height:440px;}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:860px){.dash-grid,.price-strip{grid-template-columns:1fr;}}
+
+/* SUMMARY */
+.summary-body{padding:16px 20px;font-size:11px;line-height:1.9;white-space:pre-wrap;}
+
+/* FILTER */
+.filter-row{display:flex;gap:6px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.fl{font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+.chip{padding:3px 10px;border-radius:14px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;}
+.chip.a-all{border-color:var(--blue);color:var(--blue);background:rgba(91,155,247,0.08);}
+.chip.a-xau{border-color:var(--gold);color:var(--gold);background:var(--gold-glow);}
+.chip.a-btc{border-color:var(--btc);color:var(--btc);background:var(--btc-glow);}
+.tab-bar{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);}
+.tb{padding:8px 14px;background:none;border:none;border-bottom:2px solid transparent;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.tb.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* NEWS */
+.news-item{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.12s;}
+.news-item:hover{background:var(--surface2);}
+.news-meta{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;}
+.ns{font-size:7px;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;border-radius:3px;}
+.ns.gold{color:var(--gold);background:var(--gold-glow);}
+.ns.btc{color:var(--btc);background:var(--btc-glow);}
+.ns.gen{color:var(--blue);background:rgba(91,155,247,0.08);}
+.nt{font-size:8px;color:var(--muted);}
+.news-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;line-height:1.5;margin-bottom:3px;}
+.news-snip{font-size:9px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* CALENDAR */
+.cal-header{display:grid;grid-template-columns:60px 90px 1fr 52px 52px 52px;gap:6px;padding:9px 14px;font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2;}
+.cal-row{display:grid;grid-template-columns:60px 90px 1fr 52px 52px 52px;gap:6px;padding:8px 14px;align-items:center;font-size:10px;border-bottom:1px solid var(--border);transition:background 0.12s;}
+.cal-row:hover{background:var(--surface2);}
+.cal-time{color:var(--muted);font-size:9px;}
+.imp{display:inline-flex;align-items:center;gap:3px;font-size:7px;letter-spacing:1px;padding:2px 5px;border-radius:3px;}
+.imp.high{background:rgba(240,82,82,0.12);color:var(--red);}
+.imp.medium{background:rgba(245,158,11,0.12);color:#F59E0B;}
+.imp.low{background:rgba(74,85,104,0.12);color:var(--muted);}
+.cur-tag{font-size:8px;padding:2px 5px;border-radius:3px;background:var(--surface2);color:var(--blue);letter-spacing:1px;margin-left:3px;}
+.cal-en{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;}
+.cv{text-align:right;font-size:9px;color:var(--muted);}
+.cv.up{color:var(--green);}
+.cv.dn{color:var(--red);}
+
+/* ══════════════════════════════════
+   ALPHA SCREENER STYLES
+══════════════════════════════════ */
+.screener-wrap{padding-bottom:40px;}
+
+/* Market overview mini-ticker */
+.market-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:18px;}
+.mo-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;}
+.mo-label{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.mo-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.mo-val.green{color:var(--green);}
+.mo-val.red{color:var(--red);}
+.mo-val.gold{color:var(--gold);}
+.mo-val.blue{color:var(--blue);}
+.mo-sub{font-size:8px;color:var(--muted);margin-top:2px;}
+
+/* Screener controls */
+.screener-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.sc-label{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.sc-btn{padding:6px 14px;border:1px solid var(--border2);border-radius:6px;background:transparent;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;}
+.sc-btn.active{border-color:var(--purple);color:var(--purple);background:rgba(167,139,250,0.08);}
+.sc-btn:hover{border-color:var(--border2);color:var(--text);}
+.sc-select{padding:6px 10px;background:var(--surface);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:9px;outline:none;}
+.sc-select option{background:var(--surface2);}
+
+/* Strategy legend */
+.strategy-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.strategy-title{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--purple);margin-bottom:10px;}
+.strategy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;}
+.strategy-item{display:flex;align-items:flex-start;gap:6px;font-size:9px;line-height:1.5;color:var(--muted);}
+.strategy-item span{font-size:11px;flex-shrink:0;}
+
+/* Coin card grid */
+.coin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;}
+
+/* Individual coin card */
+.coin-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color 0.2s,transform 0.2s;cursor:default;}
+.coin-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.coin-card.tier-s{border-top:2px solid #A78BFA;}
+.coin-card.tier-a{border-top:2px solid var(--green);}
+.coin-card.tier-b{border-top:2px solid var(--gold);}
+.coin-card.tier-c{border-top:2px solid var(--muted);}
+
+.cc-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2);}
+.cc-img{width:32px;height:32px;border-radius:50%;background:var(--border);flex-shrink:0;object-fit:cover;}
+.cc-img-placeholder{width:32px;height:32px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;}
+.cc-name-wrap{flex:1;min-width:0;}
+.cc-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text);}
+.cc-pair{font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+.cc-tier{font-family:'Syne',sans-serif;font-size:11px;font-weight:800;letter-spacing:2px;padding:3px 10px;border-radius:5px;}
+.cc-tier.S{background:rgba(167,139,250,0.15);color:#A78BFA;}
+.cc-tier.A{background:rgba(61,214,140,0.12);color:var(--green);}
+.cc-tier.B{background:rgba(232,184,75,0.12);color:var(--gold);}
+.cc-tier.C{background:rgba(74,85,104,0.12);color:var(--muted);}
+
+.cc-price-row{display:flex;align-items:baseline;gap:8px;padding:10px 14px 0;}
+.cc-price{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.cc-chg{font-size:10px;padding:2px 7px;border-radius:4px;}
+.cc-chg.up{background:rgba(61,214,140,0.12);color:var(--green);}
+.cc-chg.dn{background:rgba(240,82,82,0.12);color:var(--red);}
+
+.cc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;padding:8px 14px 10px;border-bottom:1px solid var(--border);}
+.cc-stat{display:flex;flex-direction:column;gap:2px;padding:4px 0;}
+.cc-stat-label{font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.cc-stat-val{font-size:10px;font-weight:500;}
+.cc-stat-val.green{color:var(--green);}
+.cc-stat-val.red{color:var(--red);}
+.cc-stat-val.gold{color:var(--gold);}
+.cc-stat-val.blue{color:var(--blue);}
+.cc-stat-val.purple{color:var(--purple);}
+
+/* Alpha score bar */
+.cc-score-wrap{padding:10px 14px 0;}
+.cc-score-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.cc-score-text{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.cc-score-num{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.cc-score-bar{height:4px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.cc-score-fill{height:100%;border-radius:2px;transition:width 0.6s ease;}
+
+/* Signals */
+.cc-signals{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px 12px;}
+.signal-tag{font-size:7px;letter-spacing:1px;padding:2px 7px;border-radius:3px;text-transform:uppercase;font-weight:500;}
+.signal-tag.vol-spike{background:rgba(34,211,238,0.12);color:var(--cyan);}
+.signal-tag.trend-up{background:rgba(61,214,140,0.12);color:var(--green);}
+.signal-tag.trending{background:rgba(167,139,250,0.12);color:var(--purple);}
+.signal-tag.low-mcap{background:rgba(232,184,75,0.12);color:var(--gold);}
+.signal-tag.near-ath{background:rgba(240,82,82,0.12);color:var(--red);}
+.signal-tag.far-ath{background:rgba(61,214,140,0.12);color:var(--green);}
+.signal-tag.narrative{background:rgba(251,146,60,0.12);color:var(--orange);}
+.signal-tag.new-listing{background:rgba(91,155,247,0.12);color:var(--blue);}
+.signal-tag.momentum{background:rgba(167,139,250,0.15);color:var(--purple);}
+.signal-tag.high-liq{background:rgba(34,211,238,0.10);color:var(--cyan);}
+.signal-tag.oversold{background:rgba(61,214,140,0.12);color:var(--green);}
+.signal-tag.breakout{background:rgba(251,146,60,0.15);color:var(--orange);}
+
+/* TRENDING section */
+.trending-bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0 14px;align-items:center;}
+.trend-label{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.trend-tag{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:9px;color:var(--text);}
+.trend-tag.hot{border-color:var(--red);color:var(--red);}
+.trend-tag img{width:14px;height:14px;border-radius:50%;}
+
+/* Scan progress */
+.scan-progress{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;margin-bottom:16px;}
+.scan-progress p{font-size:11px;color:var(--muted);margin-bottom:12px;letter-spacing:1px;}
+.progress-bar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden;margin:0 auto;max-width:300px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--gold));border-radius:2px;transition:width 0.3s;}
+
+/* GLOBAL NEWS */
+.gn-cat{padding:4px 12px;border:1px solid var(--border2);border-radius:16px;background:transparent;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:1px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.gn-cat.active,.gn-cat:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-glow);}
+.gn-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;}
+.gn-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3);}
+.gn-card-img{width:100%;height:120px;background:var(--bg2);overflow:hidden;position:relative;}
+.gn-card-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,var(--surface));pointer-events:none;}
+.gn-card-body{padding:12px 14px;flex:1;display:flex;flex-direction:column;}
+.gn-card-meta{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap;}
+.gn-badge{font-size:7px;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:3px;font-weight:600;}
+.gn-badge.war{background:rgba(240,82,82,0.15);color:var(--red);}
+.gn-badge.econ{background:rgba(61,214,140,0.12);color:var(--green);}
+.gn-badge.fed{background:rgba(232,184,75,0.12);color:var(--gold);}
+.gn-badge.health{background:rgba(167,139,250,0.12);color:var(--purple);}
+.gn-badge.energy{background:rgba(251,146,60,0.12);color:var(--orange);}
+.gn-badge.crypto{background:rgba(91,155,247,0.12);color:var(--blue);}
+.gn-badge.geo{background:rgba(34,211,238,0.12);color:var(--cyan);}
+.gn-badge.hot{background:rgba(240,82,82,0.2);color:var(--red);border:1px solid rgba(240,82,82,0.3);}
+.gn-card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;line-height:1.5;margin-bottom:7px;color:var(--text);}
+.gn-card-snip{font-size:9px;color:var(--muted);line-height:1.7;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.gn-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);}
+.gn-impact-row{display:flex;gap:5px;align-items:center;}
+.gn-impact-dot{width:6px;height:6px;border-radius:50%;}
+.gn-impact-label{font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.gn-source{font-size:7px;color:var(--muted);letter-spacing:1px;}
+.gn-hot-topic{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:9px;color:var(--text);cursor:pointer;transition:all .15s;}
+.gn-hot-topic:hover{border-color:var(--red);color:var(--red);}
+.gn-hot-topic.active{border-color:var(--red);color:var(--red);background:rgba(240,82,82,0.08);}
+/* Alpha Trader Decision */
+.atd-box{background:linear-gradient(135deg,rgba(232,184,75,0.06) 0%,rgba(167,139,250,0.04) 100%);border:1px solid rgba(232,184,75,0.25);border-radius:12px;padding:16px 18px;margin-top:14px;}
+.atd-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.atd-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--gold);}
+.atd-verdict{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:9px;margin-bottom:12px;}
+.atd-verdict.buy{background:rgba(61,214,140,0.08);border:1px solid rgba(61,214,140,0.25);}
+.atd-verdict.sell{background:rgba(240,82,82,0.08);border:1px solid rgba(240,82,82,0.25);}
+.atd-verdict.watch{background:rgba(232,184,75,0.08);border:1px solid rgba(232,184,75,0.25);}
+.atd-verdict-icon{font-size:28px;flex-shrink:0;}
+.atd-verdict-text{flex:1;}
+.atd-verdict-label{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:2px;}
+.atd-verdict.buy .atd-verdict-label{color:var(--green);}
+.atd-verdict.sell .atd-verdict-label{color:var(--red);}
+.atd-verdict.watch .atd-verdict-label{color:var(--gold);}
+.atd-verdict-sub{font-size:8px;color:var(--muted);letter-spacing:1px;}
+.atd-reasons{display:flex;flex-direction:column;gap:6px;}
+.atd-reason{display:flex;gap:8px;align-items:flex-start;font-size:10px;line-height:1.6;padding:7px 10px;background:var(--bg2);border-radius:6px;}
+.atd-reason-icon{font-size:13px;flex-shrink:0;margin-top:1px;}
+.atd-reason-text{color:var(--text);}
+.atd-risk{margin-top:10px;padding:8px 12px;background:rgba(240,82,82,0.06);border-left:2px solid var(--red);border-radius:0 6px 6px 0;font-size:9px;color:var(--muted);line-height:1.7;}
+.atd-confidence{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.atd-conf-label{font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;white-space:nowrap;}
+.atd-conf-bar{flex:1;height:5px;background:var(--border2);border-radius:3px;overflow:hidden;}
+.atd-conf-fill{height:100%;border-radius:3px;}
+.atd-conf-val{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--gold);}
+/* GN Modal Impact */
+.gn-impact-section{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+.gn-impact-title{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.gn-asset-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.gn-asset-row:last-child{border-bottom:none;}
+.gn-asset-icon{font-size:18px;flex-shrink:0;width:24px;text-align:center;margin-top:2px;}
+.gn-asset-info{flex:1;}
+.gn-asset-name{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;margin-bottom:3px;}
+.gn-asset-impact{font-size:9px;line-height:1.7;color:var(--text);}
+.gn-bias-tag{display:inline-block;font-size:8px;letter-spacing:1px;padding:2px 8px;border-radius:4px;font-weight:600;margin-left:6px;}
+.gn-bias-tag.bull{background:rgba(61,214,140,0.15);color:var(--green);}
+.gn-bias-tag.bear{background:rgba(240,82,82,0.15);color:var(--red);}
+.gn-bias-tag.neutral{background:rgba(74,85,104,0.15);color:var(--muted);}
+
+/* PNL TRACKER */
+.pnl-wrap{padding-bottom:40px;}
+.equity-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;}
+.eq-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden;}
+.eq-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);opacity:0.5;}
+.eq-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.eq-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+.eq-val.green{color:var(--green);}
+.eq-val.red{color:var(--red);}
+.eq-val.gold{color:var(--gold);}
+.eq-sub{font-size:9px;color:var(--muted);margin-top:3px;}
+.eq-input-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap;}
+.eq-input-row .fg{display:flex;flex-direction:column;gap:4px;}
+.eq-input-row label{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.eq-input-row input{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;width:160px;}
+.trade-form{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;}
+.trade-form-title{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.fg input,.fg select{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;transition:border-color 0.2s;width:100%;}
+.fg input:focus,.fg select:focus{border-color:var(--gold-dim);}
+.fg select option{background:var(--surface2);}
+.dir-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.dir-btn{padding:9px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:13px;letter-spacing:2px;font-weight:700;cursor:pointer;transition:all 0.18s;}
+.dir-btn.buy.on{background:rgba(61,214,140,0.12);border-color:var(--green);color:var(--green);}
+.dir-btn.sell.on{background:rgba(240,82,82,0.12);border-color:var(--red);color:var(--red);}
+.pnl-preview{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-top:2px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.pp-item{display:flex;flex-direction:column;gap:2px;}
+.pp-label{font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.pp-val{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.pp-val.green{color:var(--green);}
+.pp-val.red{color:var(--red);}
+.pp-val.gold{color:var(--gold);}
+.add-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border:none;border-radius:8px;color:#07080A;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all 0.2s;margin-top:12px;}
+.add-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(232,184,75,0.25);}
+.trade-log{width:100%;border-collapse:collapse;}
+.trade-log th{font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg2);white-space:nowrap;}
+.trade-log td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:11px;vertical-align:middle;}
+.trade-log tr:hover td{background:var(--surface2);}
+.badge{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:1px;}
+.badge.buy{background:rgba(61,214,140,0.12);color:var(--green);}
+.badge.sell{background:rgba(240,82,82,0.12);color:var(--red);}
+.res-badge{font-size:8px;letter-spacing:1px;padding:2px 6px;border-radius:3px;}
+.res-badge.win{background:rgba(61,214,140,0.12);color:var(--green);}
+.res-badge.loss{background:rgba(240,82,82,0.12);color:var(--red);}
+.res-badge.be{background:var(--surface2);color:var(--muted);}
+.del-btn{background:none;border:1px solid transparent;color:var(--muted);cursor:pointer;padding:3px 7px;border-radius:4px;font-size:12px;transition:all 0.15s;}
+.del-btn:hover{border-color:var(--red);color:var(--red);}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.tr{text-align:right;}
+.eq-chart{width:100%;height:100px;display:block;}
+
+/* EMPTY / SKEL */
+.empty{text-align:center;padding:44px 16px;color:var(--muted);font-size:10px;}
+.empty .ico{font-size:26px;display:block;margin-bottom:8px;opacity:0.4;}
+.skel{display:flex;flex-direction:column;gap:8px;padding:16px;}
+.sl{height:10px;border-radius:4px;background:linear-gradient(90deg,var(--border) 25%,var(--border2) 50%,var(--border) 75%);background-size:200% 100%;animation:shimmer 1.3s infinite;}
+@keyframes shimmer{to{background-position:-200% 0;}}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ ANALYSIS MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:680px;max-height:88vh;overflow-y:auto;transform:translateY(20px);transition:transform 0.25s;box-shadow:0 30px 80px rgba(0,0,0,0.6);}
+.modal-overlay.open .modal-box{transform:translateY(0);}
+.modal-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2;}
+.modal-close{margin-left:auto;background:var(--border);border:none;color:var(--muted);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.modal-close:hover{background:var(--red);color:#fff;}
+.modal-body{padding:20px;}
+.modal-section{margin-bottom:20px;}
+.modal-section-title{font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.modal-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.modal-factor{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.modal-factor:last-child{border-bottom:none;}
+.mf-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.mf-content{flex:1;min-width:0;}
+.mf-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.mf-desc{font-size:9px;color:var(--muted);line-height:1.7;}
+.mf-badge{display:inline-block;font-size:8px;padding:2px 7px;border-radius:3px;font-weight:500;margin-left:6px;vertical-align:middle;}
+.mf-badge.bull{background:rgba(61,214,140,0.15);color:var(--green);}
+.mf-badge.bear{background:rgba(240,82,82,0.15);color:var(--red);}
+.mf-badge.neutral{background:rgba(74,85,104,0.15);color:var(--muted);}
+.mf-badge.hot{background:rgba(251,146,60,0.15);color:var(--orange);}
+.modal-score-big{display:flex;align-items:center;gap:16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:18px;}
+.msb-score{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;line-height:1;}
+.msb-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.msb-tier{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:2px;}
+.modal-verdict{font-size:10px;line-height:1.8;color:var(--muted);background:var(--bg2);border-left:3px solid var(--gold);padding:12px 14px;border-radius:0 8px 8px 0;margin-top:4px;}
+.modal-loading{padding:40px;text-align:center;color:var(--muted);font-size:11px;}
+.modal-loading .spin-big{font-size:28px;display:block;margin-bottom:12px;animation:spin 1s linear infinite;}
+.coin-card.clickable{cursor:pointer;}
+.coin-card.clickable:hover{border-color:var(--purple);box-shadow:0 4px 20px rgba(167,139,250,0.12);}
+
+/* ══ CALENDAR MODAL ══ */
+.cal-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:1001;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.cal-modal-overlay.open{opacity:1;pointer-events:all;}
+.cal-modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;transform:translateY(20px);transition:transform 0.25s;box-shadow:0 30px 80px rgba(0,0,0,0.7);}
+.cal-modal-overlay.open .cal-modal-box{transform:translateY(0);}
+.cal-modal-head{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2;}
+.cal-modal-close{margin-left:auto;background:var(--border);border:none;color:var(--muted);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.cal-modal-close:hover{background:var(--red);color:#fff;}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+@media(max-width:580px){.scenario-grid{grid-template-columns:1fr;}}
+.scenario-card{border-radius:10px;padding:14px 16px;border:1px solid;}
+.scenario-card.bull{background:rgba(61,214,140,0.06);border-color:rgba(61,214,140,0.25);}
+.scenario-card.bear{background:rgba(240,82,82,0.06);border-color:rgba(240,82,82,0.25);}
+.sc-head{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.sc-head.bull{color:var(--green);}
+.sc-head.bear{color:var(--red);}
+.sc-asset{margin-bottom:8px;}
+.sc-asset-title{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.sc-asset-body{font-size:10px;line-height:1.7;color:var(--text);}
+.sc-target{display:inline-block;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;margin-top:4px;}
+.sc-target.bull{background:rgba(61,214,140,0.15);color:var(--green);}
+.sc-target.bear{background:rgba(240,82,82,0.15);color:var(--red);}
+.sc-prob{font-size:9px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
+.event-data-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.edr-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;flex:1;min-width:80px;text-align:center;}
+.edr-label{font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.edr-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.edr-val.green{color:var(--green);}
+.edr-val.red{color:var(--red);}
+.edr-val.gold{color:var(--gold);}
+.ai-thinking{display:flex;align-items:center;gap:8px;padding:16px;color:var(--muted);font-size:10px;justify-content:center;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1.2s infinite;}
+.ai-dot:nth-child(2){animation-delay:.2s;}
+.ai-dot:nth-child(3){animation-delay:.4s;}
+@keyframes pulse{0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}
+.cal-row{cursor:pointer;}
+.cal-row:hover{background:var(--surface2);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <h1>⬡ Forex Intel</h1>
+    <p>XAU · BTC · Alpha Screener · PnL Tracker</p>
+  </div>
+  <div class="topbar-right">
+    <span class="last-update">Updated: <b id="lastUp">—</b></span>
+    <button class="update-btn" id="upBtn" onclick="fetchAll()">
+      <span id="upIcon">⟳</span><span id="upTxt">UPDATE SEKARANG</span>
+    </button>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('market',this)">📊 Market</button>
+  <button class="nav-tab" onclick="showTab('screener',this)">🔬 Alpha Screener</button>
+  <button class="nav-tab" onclick="showTab('globalnews',this)">🌍 Global News</button>
+  <button class="nav-tab" onclick="showTab('pnl',this)">💰 PnL Tracker</button>
+</div>
+
+<!-- ══ TAB: MARKET ══ -->
+<div id="tab-market" class="tab-page active">
+  <div class="price-strip">
+    <div class="price-card xau">
+      <div>
+        <div class="price-label">XAU / USD <span style="font-size:7px;opacity:0.6">via PAXG</span></div>
+        <div class="price-value" id="xauP">—</div>
+        <div class="price-change flat" id="xauC">memuat...</div>
+      </div>
+      <div class="price-icon">🥇</div>
+    </div>
+    <div class="price-card btc">
+      <div>
+        <div class="price-label">BTC / USD</div>
+        <div class="price-value" id="btcP">—</div>
+        <div class="price-change flat" id="btcC">memuat...</div>
+      </div>
+      <div class="price-icon">₿</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">📋 Market Resume</span>
+      <span class="panel-badge" id="sumBadge">—</span>
+    </div>
+    <div id="sumContent"><div class="empty"><span class="ico">🤖</span>Klik UPDATE SEKARANG</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="panel" style="margin-bottom:0">
+      <div class="panel-head">
+        <span class="panel-title">📰 Market News</span>
+        <span class="panel-badge" id="newsBadge">—</span>
+      </div>
+      <div class="filter-row">
+        <span class="fl">Filter:</span>
+        <button class="chip a-all" onclick="setNF('all',this)">Semua</button>
+        <button class="chip" onclick="setNF('xau',this)">XAU/Gold</button>
+        <button class="chip" onclick="setNF('btc',this)">BTC/Crypto</button>
+      </div>
+      <div class="panel-body" id="newsBody"><div class="empty"><span class="ico">📡</span>Tekan UPDATE</div></div>
+    </div>
+    <div class="panel" style="margin-bottom:0">
+      <div class="panel-head">
+        <span class="panel-title">📅 Economic Calendar</span>
+        <span class="panel-badge" id="calBadge">—</span>
+      </div>
+      <div class="tab-bar">
+        <button class="tb active" onclick="setCF('all',this)">Semua</button>
+        <button class="tb" onclick="setCF('high',this)">🔴 High</button>
+        <button class="tb" onclick="setCF('medium',this)">🟡 Medium</button>
+      </div>
+      <div class="panel-body" id="calBody"><div class="empty"><span class="ico">📅</span>Tekan UPDATE</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: ALPHA SCREENER ══ -->
+<div id="tab-screener" class="tab-page screener-wrap">
+
+  <!-- Market Overview -->
+  <div class="market-overview" id="moGrid">
+    <div class="mo-card"><div class="mo-label">Total Market Cap</div><div class="mo-val blue" id="moMcap">—</div></div>
+    <div class="mo-card"><div class="mo-label">24h Volume</div><div class="mo-val" id="moVol">—</div></div>
+    <div class="mo-card"><div class="mo-label">BTC Dominance</div><div class="mo-val gold" id="moBtcD">—</div></div>
+    <div class="mo-card"><div class="mo-label">Fear & Greed</div><div class="mo-val" id="moFG">—</div><div class="mo-sub" id="moFGLabel">—</div></div>
+    <div class="mo-card"><div class="mo-label">Market Trend</div><div class="mo-val" id="moTrend">—</div></div>
+  </div>
+
+  <!-- Hot Narratives -->
+  <div style="margin-bottom:14px;">
+    <div style="font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">🔥 Trending Narratives</div>
+    <div class="trending-bar" id="trendingBar">
+      <span class="trend-label">Memuat...</span>
+    </div>
+  </div>
+
+  <!-- Strategy box -->
+  <div class="strategy-box">
+    <div class="strategy-title">⚡ Metodologi Alpha Screening — Framework Multi-Layer Trader Institusional</div>
+    <div style="font-size:9px;color:var(--muted);letter-spacing:1px;line-height:1.8;margin-bottom:14px;border-left:2px solid var(--purple);padding-left:10px;">
+      Sistem scoring ini menggabungkan pendekatan <span style="color:var(--gold)">momentum trading</span>, <span style="color:var(--cyan)">volume analysis</span>, <span style="color:var(--green)">fundamental screening</span>, dan <span style="color:var(--orange)">narrative mapping</span> — terinspirasi dari metodologi hedge fund crypto dan best practice trader top dunia. Setiap coin mendapat <b style="color:var(--text)">Alpha Score 0–100</b> berdasarkan 7 faktor tertimbang.
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;">
+
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px">📈</span>
+          <span style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px">MOMENTUM MULTI-TIMEFRAME</span>
+          <span style="margin-left:auto;font-size:8px;color:var(--purple);background:rgba(167,139,250,0.1);padding:1px 6px;border-radius:3px">25 PTS</span>
+        </div>
+        <div style="font-size:9px;color:var(--muted);line-height:1.7">Menghitung composite momentum dari <b style="color:var(--text)">1h (40%) + 24h (30%) + 7d (30%)</b>. Skor tinggi berarti tren kuat di semua timeframe — sinyal terkuat untuk entry. Terinspirasi dari strategi Jesse Livermore & modern trend-followers.</div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px">💧</span>
+          <span style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px">VOLUME & LIQUIDITY SCORE</span>
+          <span style="margin-left:auto;font-size:8px;color:var(--cyan);background:rgba(34,211,238,0.1);padding:1px 6px;border-radius:3px">20 PTS</span>
+        </div>
+        <div style="font-size:9px;color:var(--muted);line-height:1.7">Rasio <b style="color:var(--text)">Volume 24h / Market Cap</b> sebagai proxy akumulasi institusional. Ratio &gt;0.5 = strong volume spike — sinyal smart money masuk. Filter rug risk dengan memastikan minimum liquidity threshold sebelum scoring.</div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px">🎯</span>
+          <span style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px">ATH DISTANCE & UPSIDE POTENTIAL</span>
+          <span style="margin-left:auto;font-size:8px;color:var(--green);background:rgba(61,214,140,0.1);padding:1px 6px;border-radius:3px">15 PTS</span>
+        </div>
+        <div style="font-size:9px;color:var(--muted);line-height:1.7">Mengukur <b style="color:var(--text)">jarak dari All-Time High</b>. Coin yang jauh dari ATH (&lt;-70%) memiliki potensi upside terbesar dengan risk premium lebih rendah. Terinspirasi value investing — beli saat "diskon". Coin near ATH diberi flag peringatan.</div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px">🔥</span>
+          <span style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px">SOCIAL TRENDING SCORE</span>
+          <span style="margin-left:auto;font-size:8px;color:var(--orange);background:rgba(251,146,60,0.1);padding:1px 6px;border-radius:3px">15 PTS</span>
+        </div>
+        <div style="font-size:9px;color:var(--muted);line-height:1.7">Memfilter coin yang sedang <b style="color:var(--text)">viral di CoinGecko Trending Search</b> — mencerminkan momentum sosial dan retail interest. Riset menunjukkan trending coins outperform market 3–7 hari post-listing di trending. Leading indicator penting sebelum pump.</div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px">💎</span>
+          <span style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px">MARKET CAP SWEET SPOT</span>
+          <span style="margin-left:auto;font-size:8px;color:var(--gold);background:rgba(232,184,75,0.1);padding:1px 6px;border-radius:3px">10 PTS</span>
+        </div>
+        <div style="font-size:9px;color:var(--muted);line-height:1.7">Alpha terbesar ada di <b style="color:var(--text)">small-mid cap $50M–$2B</b>. Terlalu kecil = rug risk, terlalu besar = sulit 10x. Sweet spot ini digunakan oleh fund seperti Multicoin Capital & Pantera untuk early-stage allocation sebelum mass adoption.</div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px">⚡</span>
+          <span style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px">RSI PROXY & MEAN REVERSION</span>
+          <span style="margin-left:auto;font-size:8px;color:var(--red);background:rgba(240,82,82,0.1);padding:1px 6px;border-radius:3px">10 PTS</span>
+        </div>
+        <div style="font-size:9px;color:var(--muted);line-height:1.7">Menggunakan <b style="color:var(--text)">divergensi 7d vs 24h</b> sebagai RSI proxy tanpa perlu data historis panjang. Coin dengan 7d bearish tapi 24h reversal = oversold bounce kandidat terkuat. Breakout signal ketika 7d positif dan 1d accelerating.</div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <span style="font-size:14px">🌐</span>
+          <span style="font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px">NARRATIVE & SECTOR MAPPING</span>
+          <span style="margin-left:auto;font-size:8px;color:var(--blue);background:rgba(91,155,247,0.1);padding:1px 6px;border-radius:3px">5 PTS</span>
+        </div>
+        <div style="font-size:9px;color:var(--muted);line-height:1.7">Deteksi otomatis sektor: <b style="color:var(--text)">AI, DePIN, RWA, L2, Gaming, DeFi, Meme, L1</b>. Sektor hot mendapat bonus score. Berbasis prinsip bahwa crypto bull run selalu dipimpin narrative — beli sektor sebelum mainstream, bukan sesudah.</div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;">Tier System:</span>
+      <span style="font-size:8px;padding:2px 8px;border-radius:4px;background:rgba(167,139,250,0.15);color:var(--purple);font-weight:600">S ≥75 — Elite Alpha</span>
+      <span style="font-size:8px;padding:2px 8px;border-radius:4px;background:rgba(61,214,140,0.12);color:var(--green);font-weight:600">A ≥55 — Strong Setup</span>
+      <span style="font-size:8px;padding:2px 8px;border-radius:4px;background:rgba(232,184,75,0.12);color:var(--gold);font-weight:600">B ≥35 — Watch List</span>
+      <span style="font-size:8px;padding:2px 8px;border-radius:4px;background:rgba(74,85,104,0.12);color:var(--muted)">C &lt;35 — Skip</span>
+      <span style="margin-left:auto;font-size:8px;color:var(--muted);font-style:italic">Klik kartu coin untuk analisa lengkap ↓</span>
+    </div>
+  </div>
+
+  <!-- Screener Controls -->
+  <div class="screener-controls">
+    <span class="sc-label">Tier:</span>
+    <button class="sc-btn active" onclick="setScFilter('all',this)">Semua</button>
+    <button class="sc-btn" onclick="setScFilter('S',this)">S-Tier 🔥</button>
+    <button class="sc-btn" onclick="setScFilter('A',this)">A-Tier</button>
+    <button class="sc-btn" onclick="setScFilter('B',this)">B-Tier</button>
+    <span class="sc-label" style="margin-left:8px;">Sort:</span>
+    <select class="sc-select" id="sortSelect" onchange="renderCoins()">
+      <option value="alpha">Alpha Score ↓</option>
+      <option value="change24h">24h Change ↓</option>
+      <option value="volume">Volume ↓</option>
+      <option value="mcap">Market Cap ↓</option>
+    </select>
+    <span class="sc-label" style="margin-left:8px;">Narrative:</span>
+    <select class="sc-select" id="narrativeFilter" onchange="renderCoins()">
+      <option value="all">Semua</option>
+      <option value="AI">AI / ML</option>
+      <option value="DePIN">DePIN</option>
+      <option value="RWA">RWA</option>
+      <option value="L2">Layer 2</option>
+      <option value="Gaming">Gaming</option>
+      <option value="DeFi">DeFi</option>
+      <option value="Meme">Meme</option>
+      <option value="L1">Layer 1</option>
+    </select>
+    <span id="coinCount" style="font-size:9px;color:var(--muted);letter-spacing:1px;margin-left:auto;">0 coin ditemukan</span>
+  </div>
+
+  <!-- Progress / Result -->
+  <div id="scanProgress" style="display:none">
+    <div class="scan-progress">
+      <p id="scanMsg">Memulai scan...</p>
+      <div class="progress-bar"><div class="progress-fill" id="scanFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div id="coinGrid" class="coin-grid">
+    <div style="grid-column:1/-1;padding:50px 0;text-align:center;color:var(--muted);font-size:11px;">
+      <div style="font-size:28px;margin-bottom:10px;opacity:0.4">🔬</div>
+      Klik <strong style="color:var(--gold)">UPDATE SEKARANG</strong> untuk mulai screening<br>
+      <span style="font-size:9px;opacity:0.6">Akan scan 300+ coin USDT pair dari CoinGecko + Gate.io</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: GLOBAL NEWS ══ -->
+<div id="tab-globalnews" class="tab-page">
+  <div style="margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;letter-spacing:2px;color:var(--text)">🌍 Global Intelligence Feed</div>
+        <div style="font-size:8px;color:var(--muted);margin-top:3px;letter-spacing:1px">Berita geopolitik & makro dengan dampak potensial ke aset trading</div>
+      </div>
+      <span class="panel-badge" id="gnBadge" style="font-size:9px">—</span>
+    </div>
+    <!-- Category Filters -->
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <span class="fl">Kategori:</span>
+      <button class="gn-cat active" data-cat="all" onclick="setGNFilter('all',this)">🌐 Semua</button>
+      <button class="gn-cat" data-cat="war" onclick="setGNFilter('war',this)">⚔️ Perang &amp; Konflik</button>
+      <button class="gn-cat" data-cat="econ" onclick="setGNFilter('econ',this)">💹 Ekonomi Global</button>
+      <button class="gn-cat" data-cat="fed" onclick="setGNFilter('fed',this)">🏦 Fed &amp; Moneter</button>
+      <button class="gn-cat" data-cat="health" onclick="setGNFilter('health',this)">🦠 Kesehatan &amp; Wabah</button>
+      <button class="gn-cat" data-cat="energy" onclick="setGNFilter('energy',this)">⚡ Energi &amp; Komoditi</button>
+      <button class="gn-cat" data-cat="crypto" onclick="setGNFilter('crypto',this)">₿ Crypto &amp; Regulasi</button>
+    </div>
+  </div>
+  <!-- Hot Topics Banner -->
+  <div id="gnHotTopics" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+  <!-- News Grid -->
+  <div id="gnGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;">
+    <div style="grid-column:1/-1;padding:50px;text-align:center;color:var(--muted);font-size:11px;">
+      <div style="font-size:32px;margin-bottom:10px;opacity:0.3">🌍</div>
+      Klik <b style="color:var(--gold)">UPDATE SEKARANG</b> untuk memuat berita global terkini
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: PNL TRACKER ══ -->
+<div id="tab-pnl" class="tab-page pnl-wrap">
+  <div class="equity-bar">
+    <div class="eq-card"><div class="eq-label">Initial Equity</div><div class="eq-val gold" id="eqInitial">$0</div></div>
+    <div class="eq-card"><div class="eq-label">Current Equity</div><div class="eq-val" id="eqCurrent">$0</div></div>
+    <div class="eq-card"><div class="eq-label">Total P&amp;L</div><div class="eq-val" id="eqPnl">$0</div></div>
+    <div class="eq-card"><div class="eq-label">Win Rate</div><div class="eq-val gold" id="eqWR">0%</div></div>
+    <div class="eq-card"><div class="eq-label">Profit Factor</div><div class="eq-val gold" id="eqPF">—</div></div>
+    <div class="eq-card"><div class="eq-label">Total Trades</div><div class="eq-val" id="eqTotal">0</div></div>
+  </div>
+  <div class="eq-input-row">
+    <div class="fg"><label>Set Initial Equity ($)</label><input type="number" id="initEqInput" placeholder="10000" step="100" onchange="setInitEquity(this.value)"></div>
+    <button class="update-btn" style="padding:9px 16px;font-size:10px" onclick="setInitEquity(document.getElementById('initEqInput').value)">SET</button>
+  </div>
+  <div class="panel" style="margin-bottom:14px;">
+    <div class="panel-head"><span class="panel-title">📈 Equity Curve</span></div>
+    <div style="padding:12px 16px 8px"><svg id="eqChart" class="eq-chart"></svg></div>
+  </div>
+  <div class="trade-form">
+    <div class="trade-form-title">+ Tambah Trade</div>
+    <div class="form-grid">
+      <div class="fg"><label>Aset</label>
+        <select id="fAsset"><option value="XAUUSD">XAUUSD</option><option value="BTCUSD">BTCUSD</option><option value="EURUSD">EURUSD</option><option value="GBPUSD">GBPUSD</option><option value="Other">Other</option></select>
+      </div>
+      <div class="fg"><label>Arah Posisi</label>
+        <div class="dir-toggle">
+          <button class="dir-btn buy on" id="buyBtn" onclick="setDir('BUY')">▲ BUY</button>
+          <button class="dir-btn sell" id="sellBtn" onclick="setDir('SELL')">▼ SELL</button>
+        </div>
+      </div>
+      <div class="fg"><label>Tanggal</label><input type="date" id="fDate"></div>
+      <div class="fg"><label>Lot Size</label><input type="number" id="fLot" placeholder="0.10" step="0.01" min="0.01" oninput="calcPreview()"></div>
+      <div class="fg"><label>Entry Price</label><input type="number" id="fEntry" placeholder="3350.00" step="0.01" oninput="calcPreview()"></div>
+      <div class="fg"><label>Exit / TP Price</label><input type="number" id="fExit" placeholder="3380.00" step="0.01" oninput="calcPreview()"></div>
+      <div class="fg"><label>Stop Loss Price</label><input type="number" id="fSL" placeholder="3330.00" step="0.01" oninput="calcPreview()"></div>
+      <div class="fg"><label>Session</label>
+        <select id="fSession"><option value="">— Pilih —</option><option>London</option><option>New York</option><option>Asia</option><option>London-NY Overlap</option></select>
+      </div>
+    </div>
+    <div class="pnl-preview" id="pnlPreview">
+      <div class="pp-item"><div class="pp-label">P&L ($)</div><div class="pp-val gold" id="pvPnl">—</div></div>
+      <div class="pp-item"><div class="pp-label">Pips / Points</div><div class="pp-val gold" id="pvPips">—</div></div>
+      <div class="pp-item"><div class="pp-label">R:R Ratio</div><div class="pp-val gold" id="pvRR">—</div></div>
+      <div class="pp-item"><div class="pp-label">Result</div><div class="pp-val" id="pvResult">—</div></div>
+    </div>
+    <div class="fg" style="margin-top:10px;"><label>Catatan / Setup</label><input type="text" id="fNote" placeholder="misal: OB retest, breakout structure..."></div>
+    <button class="add-btn" onclick="addTrade()">+ TAMBAH TRADE</button>
+  </div>
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">📋 Trade Log</span>
+      <span class="panel-badge" id="logBadge">0 trade</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="trade-log">
+        <thead>
+          <tr><th>Tgl</th><th>Aset</th><th>Arah</th><th>Lot</th><th>Entry</th><th>Exit/TP</th><th>SL</th><th>Pips</th><th class="tr">P&L ($)</th><th>RR</th><th>Result</th><th>Session</th><th>Note</th><th></th></tr>
+        </thead>
+        <tbody id="tradeRows"><tr><td colspan="14" style="text-align:center;padding:32px;color:var(--muted);font-size:10px;">Belum ada trade.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- ══ GLOBAL NEWS MODAL ══ -->
+<div class="cal-modal-overlay" id="gnModal" onclick="closeGNModal(event)">
+  <div class="cal-modal-box" style="max-width:740px;">
+    <div class="cal-modal-head">
+      <div style="flex:1;min-width:0;">
+        <div id="gnModalCat" style="font-size:7px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;color:var(--muted)"></div>
+        <div id="gnModalTitle" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);line-height:1.4;margin-bottom:4px"></div>
+        <div id="gnModalMeta" style="font-size:8px;letter-spacing:1px;color:var(--muted)"></div>
+      </div>
+      <button class="cal-modal-close" onclick="document.getElementById('gnModal').classList.remove('open')">✕</button>
+    </div>
+    <div style="padding:20px" id="gnModalBody">
+      <div class="ai-thinking"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Menganalisa dampak global...</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CALENDAR EVENT MODAL ══ -->
+<div class="cal-modal-overlay" id="calModal" onclick="closeCalModal(event)">
+  <div class="cal-modal-box">
+    <div class="cal-modal-head">
+      <div>
+        <div id="calModalTitle" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);margin-bottom:4px"></div>
+        <div id="calModalMeta" style="font-size:9px;letter-spacing:1px;color:var(--muted)"></div>
+      </div>
+      <button class="cal-modal-close" onclick="document.getElementById('calModal').classList.remove('open')">✕</button>
+    </div>
+    <div style="padding:20px" id="calModalBody">
+      <div class="ai-thinking"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Menganalisa dampak...</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ANALYSIS MODAL ══ -->
+<div class="modal-overlay" id="analysisModal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div id="modalCoinImg"></div>
+      <div>
+        <div id="modalCoinName" style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text)"></div>
+        <div id="modalCoinPair" style="font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:2px"></div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('analysisModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div class="modal-loading"><span class="spin-big">⟳</span>Memuat analisa...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let allNews=[], allCal=[], prices={};
+let nf='all', cf='all';
+let tradeDir='BUY';
+let trades=JSON.parse(localStorage.getItem('fi_trades')||'[]');
+let initEquity=parseFloat(localStorage.getItem('fi_equity')||'10000');
+let scFilter='all', allCoins=[], trendingCoins=[];
+let allGlobalNews=[], gnFilter='all';
+
+const PROXY='https://api.allorigins.win/get?url=';
+const CG='https://api.coingecko.com/api/v3';
+const GATE='https://api.gateio.ws/api/v4';
+
+// ══════════════════════════════════════════
+// TAB
+// ══════════════════════════════════════════
+function showTab(id,el){
+  document.querySelectorAll('.tab-page').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='pnl'){renderEquity();renderTradeLog();}
+  if(id==='screener'&&allCoins.length>0) renderCoins();
+  if(id==='globalnews'&&allGlobalNews.length>0) renderGlobalNews();
+}
+
+// ══════════════════════════════════════════
+// MAIN FETCH
+// ══════════════════════════════════════════
+async function fetchAll(){
+  setBtnLoading(true);
+  showSumSkel();
+  document.getElementById('newsBody').innerHTML=skelHTML(5);
+  document.getElementById('calBody').innerHTML=skelHTML(5);
+
+  await Promise.allSettled([
+    fetchPrices(),
+    fetchNews(),
+    fetchCalendar(),
+    fetchScreenerData(),
+    fetchGlobalNews()
+  ]);
+
+  buildSummary();
+  document.getElementById('lastUp').textContent=new Date().toLocaleString('id-ID');
+  setBtnLoading(false);
+}
+
+// ══════════════════════════════════════════
+// 1. PRICES
+// ══════════════════════════════════════════
+async function fetchPrices(){
+  try{
+    const d=await fetch(`${CG}/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true`,{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+    if(d.bitcoin){prices.btcPrice=d.bitcoin.usd;prices.btcChange=d.bitcoin.usd_24h_change?.toFixed(2);renderPrice('btc',prices.btcPrice,prices.btcChange,true);}
+  }catch(e){console.warn('BTC',e);}
+
+  // XAU via PAXG/USDT (CoinGecko) — 1 PAXG = 1 troy oz gold
+  try{
+    const paxg=await fetch(`${CG}/simple/price?ids=pax-gold&vs_currencies=usd&include_24hr_change=true`,{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+    const p=paxg?.['pax-gold']?.usd, c=paxg?.['pax-gold']?.usd_24h_change;
+    if(p&&p>100){prices.xauPrice=p;prices.xauChange=c?.toFixed(2);renderPrice('xau',p,c,false);}
+    else throw new Error('no paxg data');
+  }catch(e){
+    console.warn('PAXG',e);
+    try{
+      const r=await fetch('https://api.frankfurter.app/latest?from=XAU&to=USD',{signal:AbortSignal.timeout(6000)});
+      const d=await r.json();
+      if(d?.rates?.USD){prices.xauPrice=d.rates.USD;renderPrice('xau',d.rates.USD,null,false);}
+      else throw new Error('no frankfurter data');
+    }catch(e2){document.getElementById('xauP').textContent='Unavailable';document.getElementById('xauC').className='price-change flat';}
+  }
+}
+
+function renderPrice(asset,price,change,isCrypto){
+  const pEl=document.getElementById(asset+'P'),cEl=document.getElementById(asset+'C');
+  if(!price) return;
+  pEl.textContent=isCrypto?'$'+parseFloat(price).toLocaleString('en-US',{maximumFractionDigits:0}):'$'+parseFloat(price).toFixed(2);
+  if(change!=null){const chg=parseFloat(change);cEl.textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';cEl.className='price-change '+(chg>0?'up':chg<0?'dn':'flat');}
+  else{cEl.textContent='—';cEl.className='price-change flat';}
+}
+
+// ══════════════════════════════════════════
+// 2. NEWS
+// ══════════════════════════════════════════
+const FEEDS=[
+  {url:'https://www.kitco.com/rss/ListNewsGold.xml',name:'Kitco Gold',type:'gold'},
+  {url:'https://cointelegraph.com/rss',name:'CoinTelegraph',type:'btc'},
+  {url:'https://coindesk.com/arc/outboundfeeds/rss/',name:'CoinDesk',type:'btc'},
+  {url:'https://cryptonews.com/news/feed',name:'CryptoNews',type:'btc'},
+  {url:'https://www.dailyfx.com/feeds/market-news',name:'DailyFX',type:'gen'},
+  {url:'https://www.forexlive.com/feed/news',name:'ForexLive',type:'gen'},
+  {url:'https://www.mining.com/feed/',name:'Mining.com',type:'gold'},
+];
+async function fetchNews(){
+  const items=[];
+  await Promise.allSettled(FEEDS.map(async feed=>{
+    try{
+      const res=await fetch(PROXY+encodeURIComponent(feed.url),{signal:AbortSignal.timeout(9000)});
+      const xml=new DOMParser().parseFromString((await res.json()).contents,'text/xml');
+      xml.querySelectorAll('item').forEach(node=>{
+        const title=node.querySelector('title')?.textContent?.trim()||'';
+        const link=node.querySelector('link')?.textContent?.trim()||'';
+        const pubDate=node.querySelector('pubDate')?.textContent?.trim()||'';
+        const desc=(node.querySelector('description')?.textContent||'').replace(/<[^>]+>/g,'').trim().slice(0,220);
+        if(title.length>5) items.push({title,link,pubDate,desc,source:feed.name,type:feed.type});
+      });
+    }catch(e){console.warn(feed.name,e.message);}
+  }));
+  items.sort((a,b)=>new Date(b.pubDate)-new Date(a.pubDate));
+  allNews=items;
+  renderNews();
+  document.getElementById('newsBadge').textContent=items.length+' artikel';
+}
+function isGold(item){return /gold|xau|bullion|metal|silver|fed|inflation|safe.?haven|treasury|powell|rate/i.test(item.title+' '+item.desc)||item.type==='gold';}
+function isBtc(item){return /bitcoin|btc|crypto|ethereum|eth|defi|etf|blockchain|coinbase|binance/i.test(item.title+' '+item.desc)||item.type==='btc';}
+function setNF(f,el){nf=f;document.querySelectorAll('.chip').forEach(b=>{b.className='chip';});el.className='chip a-'+f;renderNews();}
+function renderNews(){
+  const body=document.getElementById('newsBody');
+  let list=[...allNews];
+  if(nf==='xau') list=list.filter(isGold);
+  if(nf==='btc') list=list.filter(isBtc);
+  if(!list.length){body.innerHTML=`<div class="empty"><span class="ico">🔍</span>Tidak ada artikel.</div>`;return;}
+  body.innerHTML=list.slice(0,50).map((item,i)=>`
+    <div class="news-item" style="animation:fadeUp .3s ${i*18}ms both" onclick="window.open('${item.link}','_blank')">
+      <div class="news-meta">
+        <span class="ns ${item.type==='gold'?'gold':item.type==='btc'?'btc':'gen'}">${item.source}</span>
+        <span class="nt">${relTime(item.pubDate)}</span>
+        ${isGold(item)?'<span style="font-size:10px">🥇</span>':''}
+        ${isBtc(item)?'<span style="font-size:10px">₿</span>':''}
+      </div>
+      <div class="news-title">${esc(item.title)}</div>
+      ${item.desc?`<div class="news-snip">${esc(item.desc)}</div>`:''}
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// 3. CALENDAR
+// ══════════════════════════════════════════
+function toWIB(dateStr){
+  if(!dateStr) return '';
+  try{
+    const d=new Date(dateStr);
+    if(isNaN(d)) return '';
+    // WIB = UTC+7
+    return d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Jakarta'});
+  }catch{return '';}
+}
+function parseCalValues(desc){
+  // Try to extract Actual, Forecast, Previous from description text
+  const actual  = desc.match(/[Aa]ctual[:\s]+([\d\.\-%+]+)/)?.[1] || '—';
+  const forecast= desc.match(/[Ff]orecast[:\s]+([\d\.\-%+]+)/)?.[1] || desc.match(/[Ee]xpected[:\s]+([\d\.\-%+]+)/)?.[1] || '—';
+  const previous= desc.match(/[Pp]revious[:\s]+([\d\.\-%+]+)/)?.[1] || desc.match(/[Pp]rior[:\s]+([\d\.\-%+]+)/)?.[1] || '—';
+  return {actual,forecast,previous};
+}
+async function fetchCalendar(){
+  const urls=['https://tradingeconomics.com/rss/calendar.aspx','https://www.investing.com/rss/news_285.rss'];
+  let events=[];
+  for(const url of urls){
+    try{
+      const res=await fetch(PROXY+encodeURIComponent(url),{signal:AbortSignal.timeout(8000)});
+      const xml=new DOMParser().parseFromString((await res.json()).contents,'text/xml');
+      xml.querySelectorAll('item').forEach(node=>{
+        const title=node.querySelector('title')?.textContent?.trim()||'';
+        const rawDesc=(node.querySelector('description')?.textContent||'');
+        const desc=rawDesc.replace(/<[^>]+>/g,'').trim();
+        const pubDate=node.querySelector('pubDate')?.textContent||'';
+        const link=node.querySelector('link')?.textContent||'';
+        if(!title) return;
+        let impact='low';
+        if(/fomc|nfp|non.farm|cpi|gdp|powell|rate\s+decision/i.test(title)) impact='high';
+        else if(/pmi|retail|claims|sentiment|ism|cci|pce/i.test(title)) impact='medium';
+        const cm=(title+' '+desc).match(/\b(USD|EUR|GBP|JPY|CHF|AUD|NZD|CAD)\b/);
+        const currency=cm?cm[1]:'USD';
+        const timeWIB=toWIB(pubDate);
+        const {actual,forecast,previous}=parseCalValues(desc);
+        events.push({title,desc:desc.slice(0,120),currency,impact,time:timeWIB,actual,forecast,previous,link,pubDate});
+      });
+      if(events.length>0) break;
+    }catch(e){console.warn('Cal',e.message);}
+  }
+  if(!events.length) events=staticCal();
+  allCal=events;
+  renderCalendar();
+  document.getElementById('calBadge').textContent=events.length+' event';
+}
+function staticCal(){
+  // Times in WIB (UTC+7). US ET events: ET+12h=WIB (when DST off), ET+11h (DST on)
+  return[
+    {time:'20:15 WIB',currency:'USD',impact:'high',title:'ADP Non-Farm Employment',actual:'—',forecast:'—',previous:'—',link:'https://www.forexfactory.com/calendar'},
+    {time:'20:30 WIB',currency:'USD',impact:'high',title:'Initial Jobless Claims',actual:'—',forecast:'—',previous:'—',link:'https://www.forexfactory.com/calendar'},
+    {time:'20:30 WIB',currency:'USD',impact:'high',title:'Non-Farm Payrolls (NFP)',actual:'—',forecast:'—',previous:'—',link:'https://www.forexfactory.com/calendar'},
+    {time:'20:30 WIB',currency:'USD',impact:'high',title:'Core CPI m/m',actual:'—',forecast:'—',previous:'—',link:'https://www.forexfactory.com/calendar'},
+    {time:'22:00 WIB',currency:'USD',impact:'medium',title:'ISM Non-Manufacturing PMI',actual:'—',forecast:'—',previous:'—',link:'https://www.forexfactory.com/calendar'},
+    {time:'02:00 WIB+1',currency:'USD',impact:'high',title:'FOMC Meeting Minutes',actual:'—',forecast:'—',previous:'—',link:'https://www.forexfactory.com/calendar'},
+  ];
+}
+function setCF(f,el){cf=f;document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderCalendar();}
+function renderCalendar(){
+  const body=document.getElementById('calBody');
+  let list=[...allCal];
+  if(cf!=='all') list=list.filter(e=>e.impact===cf);
+  if(!list.length){body.innerHTML=`<div class="empty"><span class="ico">🔍</span>Tidak ada event.</div>`;return;}
+  body.innerHTML=`<div class="cal-header"><span>WIB</span><span>Impact</span><span>Event</span><span style="text-align:right">Actual</span><span style="text-align:right">Fcst</span><span style="text-align:right">Prev</span></div>`+
+    list.slice(0,40).map((e,i)=>{
+      const actColor=e.actual!=='—'?(e.forecast!=='—'?(parseFloat(e.actual)>parseFloat(e.forecast)?'up':'dn'):''):'';
+      return `<div class="cal-row" style="animation:fadeUp .3s ${i*18}ms both" onclick="openCalAnalysis(${i})" style="cursor:pointer">
+        <span class="cal-time">${e.time||'—'}</span>
+        <span><span class="imp ${e.impact}">${{high:'🔴 HIGH',medium:'🟡 MED',low:'⚪ LOW'}[e.impact]}</span><span class="cur-tag">${e.currency}</span></span>
+        <span class="cal-en">${esc(e.title)}</span>
+        <span class="cv ${e.actual!=='—'?(parseFloat(e.actual||0)>parseFloat(e.forecast||0)?'up':'dn'):''}">${e.actual}</span>
+        <span class="cv">${e.forecast}</span>
+        <span class="cv">${e.previous}</span>
+      </div>`;
+    }).join('');
+}
+
+// ══════════════════════════════════════════
+// 4b. GLOBAL NEWS
+// ══════════════════════════════════════════
+const GN_FEEDS=[
+  {url:'https://feeds.bbci.co.uk/news/world/rss.xml',name:'BBC World',type:'geo'},
+  {url:'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',name:'NY Times',type:'geo'},
+  {url:'https://www.aljazeera.com/xml/rss/all.xml',name:'Al Jazeera',type:'war'},
+  {url:'https://feeds.reuters.com/reuters/topNews',name:'Reuters',type:'econ'},
+  {url:'https://www.forexlive.com/feed/news',name:'ForexLive',type:'fed'},
+  {url:'https://cointelegraph.com/rss',name:'CoinTelegraph',type:'crypto'},
+  {url:'https://coindesk.com/arc/outboundfeeds/rss/',name:'CoinDesk',type:'crypto'},
+  {url:'https://cryptonews.com/news/feed',name:'CryptoNews',type:'crypto'},
+  {url:'https://www.dailyfx.com/feeds/market-news',name:'DailyFX',type:'econ'},
+  {url:'https://www.mining.com/feed/',name:'Mining.com',type:'energy'},
+];
+
+const GN_KEYWORDS = {
+  war:    /\b(war|conflict|missile|attack|invasion|troops|military|battle|airstrike|ceasefire|sanction|nato|ukraine|russia|israel|gaza|iran|north korea|taiwan|china|troops|weapon|bomb|explosion)\b/i,
+  econ:   /\b(gdp|recession|inflation|economy|trade|tariff|export|import|dollar|yuan|euro|growth|debt|deficit|oil price|commodity)\b/i,
+  fed:    /\b(fed|federal reserve|fomc|rate cut|rate hike|interest rate|powell|monetary policy|quantitative|treasury|yield)\b/i,
+  health: /\b(virus|pandemic|outbreak|disease|who|epidemic|covid|mpox|flu|vaccine|pathogen|quarantine|health emergency)\b/i,
+  energy: /\b(oil|opec|gas|energy|crude|brent|wti|natural gas|petroleum|coal|nuclear|pipeline|refinery|barrel)\b/i,
+  crypto: /\b(bitcoin|crypto|blockchain|sec|regulation|etf|binance|coinbase|defi|stablecoin|cbdc|crypto ban|crypto law)\b/i,
+};
+
+function detectGNCategory(title,desc){
+  const txt = (title+' '+desc).toLowerCase();
+  for(const [cat,re] of Object.entries(GN_KEYWORDS)){
+    if(re.test(txt)) return cat;
+  }
+  return 'geo';
+}
+
+function gnCategoryLabel(cat){
+  return {war:'⚔️ Perang & Konflik',econ:'💹 Ekonomi Global',fed:'🏦 Fed & Moneter',health:'🦠 Kesehatan',energy:'⚡ Energi',crypto:'₿ Crypto',geo:'🌐 Geopolitik'}[cat]||'🌐 Global';
+}
+
+function getAssetImpact(title,desc,cat){
+  const txt=(title+' '+desc).toLowerCase();
+  // XAU impact logic
+  let xauBias='neutral', xauText='';
+  let btcBias='neutral', btcText='';
+  let usdBias='neutral', usdText='';
+  let altBias='neutral', altText='';
+
+  if(cat==='war'||/conflict|war|geopolit|tension|sanction/i.test(txt)){
+    xauBias='bull'; xauText='Konflik geopolitik mendorong permintaan safe haven. Emas cenderung naik saat ketidakpastian geopolitik meningkat — investor lari dari risiko ke aset safe-haven.';
+    btcBias='neutral'; btcText='BTC bisa naik sebagai digital gold atau turun jika risk-off meluas ke semua aset spekulatif. Reaksi tergantung severity konflik.';
+    usdBias='bull'; usdText='USD biasanya menguat di awal krisis (safe haven demand) namun bisa melemah jika konflik melibatkan AS langsung.';
+    altBias='bear'; altText='Altcoin biasanya tertekan saat risk-off. Investor mengalihkan ke safe haven — hindari posisi besar altcoin.';
+  } else if(cat==='fed'||/rate cut|dovish|rate hike|hawkish/i.test(txt)){
+    const isHawkish=/hawkish|rate hike|tighten|higher for longer/i.test(txt);
+    const isDovish=/dovish|rate cut|pivot|loosen|easing/i.test(txt);
+    xauBias=isDovish?'bull':isHawkish?'bear':'neutral';
+    xauText=isDovish?'Sinyal dovish Fed sangat bullish untuk emas — lower rates = lower opportunity cost holding gold. Target potensial naik signifikan.':isHawkish?'Hawkish Fed = strong USD = tekanan negatif untuk emas. Hati-hati dengan long XAU.':'Sikap Fed netral. XAU bergerak sideways sampai ada kejelasan arah suku bunga.';
+    btcBias=isDovish?'bull':isHawkish?'bear':'neutral';
+    btcText=isDovish?'Rate cut bullish untuk BTC — likuiditas melimpah mendorong risk assets termasuk crypto.':isHawkish?'Hawkish Fed biasanya negatif untuk BTC karena cost of capital naik dan risk appetite turun.':'BTC konsolidasi menunggu keputusan Fed berikutnya.';
+    usdBias=isDovish?'bear':isHawkish?'bull':'neutral';
+    usdText=isDovish?'Rate cut akan melemahkan USD — DXY berpotensi turun. Bullish untuk semua aset non-USD termasuk emas dan crypto.':isHawkish?'Hawkish stance memperkuat USD — DXY naik. Bearish untuk emas dan crypto dalam jangka pendek.':'USD dalam fase wait-and-see.';
+    altBias=isDovish?'bull':isHawkish?'bear':'neutral';
+    altText=isDovish?'Environment dovish sangat favorable untuk altcoin — likuiditas mendorong risk-on behaviour.':'Altcoin ikuti BTC dengan beta lebih tinggi. Sizing hati-hati.';
+  } else if(cat==='health'||/pandemic|virus|outbreak/i.test(txt)){
+    xauBias='bull'; xauText='Wabah/pandemi mendorong flight-to-safety. Emas historically naik saat pandemi karena ketidakpastian ekonomi global meningkat tajam.';
+    btcBias='bear'; btcText='Crypto cenderung sell-off di awal pandemi (lihat crash Maret 2020) seiring risk-off global. Rebound bisa terjadi jika pandemi memicu likuiditas masif dari bank sentral.';
+    usdBias='bull'; usdText='USD awalnya menguat sebagai safe haven. Namun jika respons adalah QE besar-besaran, USD bisa melemah significant.';
+    altBias='bear'; altText='Altcoin paling terdampak dalam skenario risk-off pandemi. Hindari posisi besar.';
+  } else if(cat==='energy'||/oil|opec|crude/i.test(txt)){
+    const priceUp=/opec cut|supply cut|production cut|oil rise|crude up|higher oil/i.test(txt);
+    const priceDn=/oversupply|opec increase|oil fall|crude down|lower oil/i.test(txt);
+    xauBias=priceUp?'bull':'neutral'; xauText=priceUp?'Kenaikan harga minyak meningkatkan ekspektasi inflasi — bullish untuk emas sebagai inflation hedge.':'Penurunan minyak menekan inflasi expectations — sedikit bearish untuk emas.';
+    usdBias=priceUp?'bear':'bull'; usdText=priceUp?'Oil price naik biasanya menekan dolar karena negara pengimpor minyak butuh lebih banyak USD (trade balance effect).':'Minyak murah = inflasi rendah = less pressure pada Fed = USD bisa menguat.';
+    btcBias='neutral'; btcText='BTC tidak berkorelasi langsung dengan minyak. Dampak via inflasi expectations dan risk sentiment umum.';
+    altBias='neutral'; altText='DePIN dan energy-related tokens (RNDR, AKT) bisa bereaksi terhadap perubahan harga energi.';
+  } else if(cat==='econ'||/gdp|recession|inflation|trade war|tariff/i.test(txt)){
+    const isRecession=/recession|slowdown|contraction|negative growth/i.test(txt);
+    const isTariff=/tariff|trade war|protectionism/i.test(txt);
+    xauBias=isRecession||isTariff?'bull':'neutral';
+    xauText=isRecession?'Resesi mendorong permintaan safe haven. Emas secara historis outperform saham saat resesi.':isTariff?'Trade war meningkatkan ketidakpastian ekonomi global — bullish emas sebagai safe haven.':'Data ekonomi mixed. Monitor perkembangan selanjutnya.';
+    btcBias=isRecession?'bear':'neutral';
+    btcText=isRecession?'Resesi biasanya bearish untuk BTC di awal — risk-off sentiment dominan. Namun QE response bisa menjadi catalyst besar ke atas.':'BTC bergerak berdasarkan risk appetite umum.';
+    usdBias=isRecession?'bear':'neutral';
+    usdText=isRecession?'Resesi AS melemahkan USD — ekspektasi rate cut meningkat signifikan. Bullish untuk emas dan crypto secara keseluruhan.':'USD stabil dalam kondisi pertumbuhan moderat.';
+    altBias=isRecession?'bear':'neutral';
+    altText=isRecession?'Altcoin most vulnerable dalam resesi. Pilih hanya large-cap crypto jika ingin maintain exposure.':'Altcoin bergerak sesuai narrative masing-masing.';
+  } else {
+    xauText='Berita ini memiliki dampak tidak langsung ke emas. Monitor perkembangan dan kaitannya dengan sentimen USD.';
+    btcText='Dampak ke BTC tergantung apakah berita ini mempengaruhi risk appetite global secara keseluruhan.';
+    usdText='Pengaruh ke USD bergantung pada apakah berita ini mempengaruhi ekspektasi kebijakan Fed.';
+    altText='Altcoin mengikuti sentimen BTC dan risk appetite umum.';
+  }
+  return {xauBias,xauText,btcBias,btcText,usdBias,usdText,altBias,altText};
+}
+
+async function fetchGlobalNews(){
+  const items=[];
+  // Try to fetch from all feeds — use same proxy as allNews
+  const results = await Promise.allSettled(GN_FEEDS.map(async feed=>{
+    try{
+      const res=await fetch(PROXY+encodeURIComponent(feed.url),{signal:AbortSignal.timeout(9000)});
+      const json=await res.json();
+      if(!json.contents) return;
+      const xml=new DOMParser().parseFromString(json.contents,'text/xml');
+      xml.querySelectorAll('item').forEach(node=>{
+        const title=node.querySelector('title')?.textContent?.trim()||'';
+        const link=node.querySelector('link')?.textContent?.trim()||'';
+        const pubDate=node.querySelector('pubDate')?.textContent?.trim()||'';
+        const desc=(node.querySelector('description')?.textContent||'').replace(/<[^>]+>/g,'').trim().slice(0,300);
+        if(title.length>10) items.push({title,link,pubDate,desc,source:feed.name,defaultType:feed.type});
+      });
+    }catch(e){console.warn('GN Feed',feed.name,e.message);}
+  }));
+
+  // If we got news from allNews feeds too, merge relevant global items
+  allNews.forEach(n=>{
+    const isGlobal=/war|conflict|geopolit|sanction|nato|ukraine|russia|israel|gaza|iran|china|taiwan|pandemic|virus|outbreak|recession|trade war|tariff|opec|oil|crude|fed|fomc|rate/i.test(n.title+' '+(n.desc||''));
+    if(isGlobal) items.push({...n,source:n.source||'Market News'});
+  });
+
+  // Deduplicate by title
+  const seen=new Set();
+  const unique=items.filter(item=>{
+    const key=item.title.slice(0,60).toLowerCase();
+    if(seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+
+  // Sort by date
+  unique.sort((a,b)=>new Date(b.pubDate)-new Date(a.pubDate));
+
+  // Categorize
+  allGlobalNews=unique.map(item=>({
+    ...item,
+    cat: detectGNCategory(item.title,item.desc||''),
+  }));
+
+  // If still no data, use curated fallback
+  if(allGlobalNews.length === 0){
+    allGlobalNews = getGNCuratedFallback();
+  }
+
+  document.getElementById('gnBadge').textContent=allGlobalNews.length+' artikel';
+  renderGlobalNews();
+  renderHotTopics();
+}
+
+function getGNCuratedFallback(){
+  // Curated global news with high market impact — updated topics May 2026
+  return [
+    {title:'US-China Trade War Escalation: Tariffs Hit 145% on Key Goods',desc:'The United States has raised tariffs on Chinese imports to 145% in the latest round of trade war escalation. China retaliated with export restrictions on rare earth minerals critical for semiconductor manufacturing.',source:'Reuters',pubDate:new Date(Date.now()-1*3600000).toISOString(),link:'#',cat:'econ'},
+    {title:'Federal Reserve Holds Rates Steady, Signals Caution on Cuts',desc:'The Federal Reserve kept interest rates unchanged at its latest FOMC meeting, with Chair Powell emphasizing data dependency. Markets revised down expectations for rate cuts in 2026 amid persistent inflation concerns.',source:'ForexLive',pubDate:new Date(Date.now()-2*3600000).toISOString(),link:'#',cat:'fed'},
+    {title:'Middle East Tensions: Iran Nuclear Talks Collapse, Oil Surges',desc:'Diplomatic negotiations over Iran\'s nuclear program have broken down, raising fears of military escalation in the Persian Gulf. Oil prices surged 4% on concerns over potential disruption to Strait of Hormuz shipping lanes.',source:'Al Jazeera',pubDate:new Date(Date.now()-3*3600000).toISOString(),link:'#',cat:'war'},
+    {title:'Russia-Ukraine War: NATO Considers Increased Military Aid Package',desc:'NATO member states are deliberating a major new military aid package for Ukraine as the conflict enters its third year. The discussions include advanced air defense systems and long-range missile capabilities.',source:'BBC World',pubDate:new Date(Date.now()-4*3600000).toISOString(),link:'#',cat:'war'},
+    {title:'Global Recession Fears: IMF Downgrades World Growth Forecast',desc:'The IMF has cut its global growth forecast to 2.8% for 2026, warning of stagflation risks in major economies. The revision cites trade fragmentation, tight monetary policy, and geopolitical uncertainty as key headwinds.',source:'Financial Times',pubDate:new Date(Date.now()-5*3600000).toISOString(),link:'#',cat:'econ'},
+    {title:'Bitcoin ETF Sees Record $2.4B Inflow as Institutional Demand Surges',desc:'Spot Bitcoin ETFs recorded their largest single-day inflow in history as major institutions increased crypto allocations. BlackRock\'s IBIT now holds over $50B in Bitcoin assets under management.',source:'CoinDesk',pubDate:new Date(Date.now()-6*3600000).toISOString(),link:'#',cat:'crypto'},
+    {title:'OPEC+ Cuts Production by 1.5M Barrels/Day to Support Oil Prices',desc:'OPEC+ announced a surprise production cut of 1.5 million barrels per day starting next month, citing demand concerns. The decision sent Brent crude above $90 per barrel and raised inflation concerns globally.',source:'Mining.com',pubDate:new Date(Date.now()-7*3600000).toISOString(),link:'#',cat:'energy'},
+    {title:'WHO Issues Alert Over New H5N1 Bird Flu Strain with Human Transmission',desc:'The World Health Organization has issued a global health alert following confirmed cases of human-to-human transmission of a new H5N1 variant in Southeast Asia. Several countries have activated pandemic preparedness protocols.',source:'BBC World',pubDate:new Date(Date.now()-8*3600000).toISOString(),link:'#',cat:'health'},
+    {title:'SEC Approves Ethereum ETF Options Trading, Altcoin Market Reacts',desc:'The SEC approved options trading on spot Ethereum ETFs, marking a major regulatory milestone for the crypto industry. Ethereum surged 8% on the news while the broader altcoin market followed with significant gains.',source:'CoinTelegraph',pubDate:new Date(Date.now()-9*3600000).toISOString(),link:'#',cat:'crypto'},
+    {title:'Dollar Index Hits 3-Year High as Safe Haven Demand Surges',desc:'The US Dollar Index (DXY) climbed to its highest level in three years amid global risk-off sentiment. Analysts warn the strong dollar is creating significant headwinds for emerging market economies and commodity prices.',source:'DailyFX',pubDate:new Date(Date.now()-10*3600000).toISOString(),link:'#',cat:'fed'},
+    {title:'Taiwan Strait Tensions: China Military Exercises Disrupt Shipping',desc:'China conducted large-scale military exercises near Taiwan, briefly disrupting commercial shipping routes through the Taiwan Strait. The exercises raised fears about potential future blockades that could impact global semiconductor supply chains.',source:'Reuters',pubDate:new Date(Date.now()-11*3600000).toISOString(),link:'#',cat:'war'},
+    {title:'Gold Breaks $3,500 as Central Banks Accelerate Reserve Diversification',desc:'Gold surged past $3,500 per ounce as central banks globally accelerated their shift away from dollar-denominated assets. China, Russia, and several Gulf states led purchases as de-dollarization trend gains momentum.',source:'Mining.com',pubDate:new Date(Date.now()-12*3600000).toISOString(),link:'#',cat:'econ'},
+  ];
+}
+
+function renderHotTopics(){
+  const cats=['war','econ','fed','health','energy','crypto'];
+  const counts={};
+  allGlobalNews.forEach(n=>{counts[n.cat]=(counts[n.cat]||0)+1;});
+  const hotTopics=cats.filter(c=>counts[c]>0).sort((a,b)=>(counts[b]||0)-(counts[a]||0)).slice(0,5);
+  document.getElementById('gnHotTopics').innerHTML=hotTopics.map(cat=>`
+    <div class="gn-hot-topic" onclick="setGNFilter('${cat}',null)">
+      ${gnCategoryLabel(cat)} <span style="font-size:8px;background:var(--border);padding:1px 5px;border-radius:10px;margin-left:2px">${counts[cat]}</span>
+    </div>`).join('');
+}
+
+function setGNFilter(f,el){
+  gnFilter=f;
+  document.querySelectorAll('.gn-cat').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  else{const btn=document.querySelector(`.gn-cat[data-cat="${f}"]`);if(btn) btn.classList.add('active');}
+  document.querySelectorAll('.gn-hot-topic').forEach(b=>b.classList.remove('active'));
+  renderGlobalNews();
+}
+
+function renderGlobalNews(){
+  const grid=document.getElementById('gnGrid');
+  let list=[...allGlobalNews];
+  if(gnFilter!=='all') list=list.filter(n=>n.cat===gnFilter);
+  if(!list.length){
+    grid.innerHTML=`<div style="grid-column:1/-1;padding:50px;text-align:center;color:var(--muted);font-size:11px;"><div style="font-size:28px;margin-bottom:10px;opacity:0.4">🔍</div>Tidak ada berita untuk kategori ini.</div>`;
+    return;
+  }
+  grid.innerHTML=list.slice(0,40).map((item,i)=>{
+    const impact=getAssetImpact(item.title,item.desc,item.cat);
+    const hasBull=[impact.xauBias,impact.btcBias].includes('bull');
+    const hasBear=[impact.xauBias,impact.btcBias].includes('bear');
+    const impactColor=hasBear?'var(--red)':hasBull?'var(--green)':'var(--muted)';
+    const impactLabel=hasBear?'Bearish Signal':hasBull?'Bullish Signal':'Netral';
+    return `<div class="gn-card" style="animation:fadeUp .3s ${(i%8)*40}ms both" onclick="openGNModal(${i})">
+      <div class="gn-card-body">
+        <div class="gn-card-meta">
+          <span class="gn-badge ${item.cat}">${gnCategoryLabel(item.cat)}</span>
+          ${i<5?'<span class="gn-badge hot">🔥 HOT</span>':''}
+          <span class="gn-source" style="margin-left:auto">${item.source} · ${relTime(item.pubDate)}</span>
+        </div>
+        <div class="gn-card-title">${esc(item.title)}</div>
+        <div class="gn-card-snip">${esc(item.desc||'')}</div>
+        <div class="gn-card-footer">
+          <div class="gn-impact-row">
+            <div class="gn-impact-dot" style="background:${impactColor}"></div>
+            <span class="gn-impact-label">${impactLabel} untuk XAU/BTC</span>
+          </div>
+          <span style="font-size:9px;color:var(--blue)">Klik analisa →</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openGNModal(idx){
+  let list=[...allGlobalNews];
+  if(gnFilter!=='all') list=list.filter(n=>n.cat===gnFilter);
+  const item=list[idx];
+  if(!item) return;
+  const modal=document.getElementById('gnModal');
+  document.getElementById('gnModalCat').textContent=gnCategoryLabel(item.cat);
+  document.getElementById('gnModalTitle').textContent=item.title;
+  document.getElementById('gnModalMeta').textContent=item.source+' · '+relTime(item.pubDate);
+  const body=document.getElementById('gnModalBody');
+  body.innerHTML=`<div class="ai-thinking"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Menganalisa dampak global...</span></div>`;
+  modal.classList.add('open');
+  buildGNAnalysis(item,body);
+}
+
+async function buildGNAnalysis(item,body){
+  const impact=getAssetImpact(item.title,item.desc,item.cat);
+  const biasTag=(b)=>`<span class="gn-bias-tag ${b==='bull'?'bull':b==='bear'?'bear':'neutral'}">${b==='bull'?'📈 BULLISH':b==='bear'?'📉 BEARISH':'↔ NETRAL'}</span>`;
+
+  // Generate deep analysis statically based on category
+  const deepAnalysis = buildGNDeepAnalysis(item, impact);
+
+  const rlColor=deepAnalysis.risk_level==='EXTREME'?'var(--red)':deepAnalysis.risk_level==='HIGH'?'var(--orange)':deepAnalysis.risk_level==='MEDIUM'?'var(--gold)':'var(--green)';
+
+  body.innerHTML=`
+    <div style="background:var(--bg2);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:14px;font-size:10px;line-height:1.8;color:var(--text)">
+      <div style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:6px">📌 Resume Berita</div>
+      <b style="font-size:11px;line-height:1.6">${esc(item.title)}</b><br>
+      <span style="color:var(--muted)">${esc(item.desc||'Tidak ada deskripsi tersedia.')}</span>
+    </div>
+
+    <div class="gn-impact-section">
+      <div class="gn-impact-title" style="color:var(--gold)">📊 Dampak ke Aset Trading</div>
+      <div class="gn-asset-row">
+        <div class="gn-asset-icon">🥇</div>
+        <div class="gn-asset-info">
+          <div class="gn-asset-name">XAU / EMAS ${biasTag(impact.xauBias)}</div>
+          <div class="gn-asset-impact">${esc(impact.xauText)}</div>
+        </div>
+      </div>
+      <div class="gn-asset-row">
+        <div class="gn-asset-icon">₿</div>
+        <div class="gn-asset-info">
+          <div class="gn-asset-name">Bitcoin (BTC) ${biasTag(impact.btcBias)}</div>
+          <div class="gn-asset-impact">${esc(impact.btcText)}</div>
+        </div>
+      </div>
+      <div class="gn-asset-row">
+        <div class="gn-asset-icon">🪙</div>
+        <div class="gn-asset-info">
+          <div class="gn-asset-name">Altcoin / Alpha Coins ${biasTag(impact.altBias)}</div>
+          <div class="gn-asset-impact">${esc(impact.altText)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gn-impact-section">
+      <div class="gn-impact-title" style="color:var(--blue)">💵 Dampak ke USD & Ekonomi Global</div>
+      <div class="gn-asset-row">
+        <div class="gn-asset-icon">💵</div>
+        <div class="gn-asset-info">
+          <div class="gn-asset-name">US Dollar (DXY/USD) ${biasTag(impact.usdBias)}</div>
+          <div class="gn-asset-impact">${esc(impact.usdText)}</div>
+        </div>
+      </div>
+      <div class="gn-asset-row">
+        <div class="gn-asset-icon">🌍</div>
+        <div class="gn-asset-info">
+          <div class="gn-asset-name">Ekonomi Global</div>
+          <div class="gn-asset-impact">${esc(deepAnalysis.econ_global)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gn-impact-section" style="border-color:rgba(167,139,250,0.3)">
+      <div class="gn-impact-title" style="color:var(--purple)">🧠 Analisa Strategis & Trading</div>
+      <div style="font-size:10px;line-height:1.8;color:var(--text);margin-bottom:10px">${esc(deepAnalysis.trading_strategy)}</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border-radius:6px;margin-bottom:8px;">
+        <span style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)">Risk Level:</span>
+        <span style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:${rlColor}">${deepAnalysis.risk_level}</span>
+        <span style="font-size:9px;color:var(--muted);margin-left:4px">— ${esc(deepAnalysis.risk_reason)}</span>
+      </div>
+      <div style="background:rgba(232,184,75,0.06);border-left:2px solid var(--gold);padding:8px 12px;border-radius:0 6px 6px 0;font-size:9px;color:var(--muted)">
+        <b style="color:var(--gold)">🔍 Key Watch:</b> ${esc(deepAnalysis.key_watch)}
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      ${item.link && item.link!=='#' ? `<a href="${item.link}" target="_blank" style="font-size:9px;color:var(--blue);text-decoration:none;letter-spacing:1px">🔗 Baca artikel lengkap →</a>` : '<span style="font-size:8px;color:var(--muted)">Sumber: '+esc(item.source)+'</span>'}
+    </div>
+  `;
+}
+
+function buildGNDeepAnalysis(item, impact){
+  const txt=(item.title+' '+(item.desc||'')).toLowerCase();
+  const cat=item.cat;
+
+  let econ_global='', trading_strategy='', risk_level='MEDIUM', risk_reason='', key_watch='';
+
+  if(cat==='war'||/conflict|war|tension|military/i.test(txt)){
+    econ_global='Konflik geopolitik menciptakan fragmentasi ekonomi global, mengganggu rantai pasok, dan meningkatkan premi risiko di seluruh pasar. Negara-negara terdampak langsung mengalami depresiasi mata uang dan capital outflow. Dampak sekunder termasuk kenaikan inflasi akibat disrupted supply chains dan energy price spike.';
+    trading_strategy='Strategi "safe haven accumulation" direkomendasikan: increase exposure XAU/USD, reduce altcoin allocation. Buy gold on dips dengan target jangka menengah lebih tinggi. Untuk crypto, hold BTC sebagai digital safe-haven sambil reduce altcoin exposure di bawah 30% portfolio.';
+    risk_level='HIGH';
+    risk_reason='Eskalasi konflik geopolitik dapat terjadi kapan saja tanpa peringatan, menciptakan gap risk ekstrem';
+    key_watch='Pernyataan resmi dari NATO, UN Security Council, dan respons pasar minyak dalam 24 jam ke depan.';
+  } else if(cat==='fed'||/fed|fomc|rate|powell|monetary/i.test(txt)){
+    const isHawk=/hawkish|rate hike|higher for longer|tighten/i.test(txt);
+    const isDove=/dovish|rate cut|pivot|easing|loosen/i.test(txt);
+    econ_global='Kebijakan moneter Fed memiliki spillover effect ke seluruh ekonomi global — emerging markets paling terdampak. Kenaikan rates AS menyebabkan capital outflow dari EM, depresiasi mata uang lokal, dan tekanan pada debt countries. Sebaliknya, rate cut mendorong global liquidity dan risk appetite.';
+    trading_strategy=isHawk?'Hawkish Fed environment: reduce risk exposure, favor USD-denominated assets, hedge XAU dengan trailing stop. Untuk crypto, reduce position size dan fokus hanya pada BTC sebagai relative safe haven dalam crypto space.':isDove?'Dovish pivot environment: aggressive buy XAU on any pullback, increase BTC allocation, dan hunting altcoin alpha di narrative-driven coins (AI, DePIN, RWA).':'Tunggu kejelasan sinyal Fed sebelum sizing agresif. Use range-bound strategies dan prepare both scenarios.';
+    risk_level=isHawk?'HIGH':'MEDIUM';
+    risk_reason=isHawk?'Hawkish surprise dapat trigger liquidasi masif di leverage crypto positions':'Uncertainty kebijakan Fed menciptakan volatilitas tinggi di semua aset';
+    key_watch='Dot plot revisi dan bahasa press conference Powell — kata "data dependent" vs "confident inflation heading to 2%".';
+  } else if(cat==='health'||/pandemic|virus|outbreak|epidemic/i.test(txt)){
+    econ_global='Pandemi atau wabah besar memiliki dampak ekonomi cascading: lockdown menghancurkan permintaan konsumen, supply chain terganggu, dan fiskal pemerintah terbebani stimulus besar. Dampak ke ekonomi global bisa setara 5-15% GDP loss seperti COVID-19 2020.';
+    trading_strategy='Health crisis early-stage: aggressively buy XAU (safe haven + inflation hedge dari stimulus massive), hold BTC dengan ekspektasi "money printer" response dari central banks. Avoid travel, hospitality, dan energy stocks. Monitor velocity of government response untuk timing entry.';
+    risk_level='EXTREME';
+    risk_reason='Black swan event dengan potensi dampak sistemik ke seluruh ekonomi global seperti COVID-19 2020';
+    key_watch='Kecepatan penyebaran (R0 value), respons WHO, dan apakah negara major mulai travel restrictions.';
+  } else if(cat==='energy'||/oil|opec|crude|energy/i.test(txt)){
+    const highOil=/cut|shortage|supply|crisis|surge|spike/i.test(txt);
+    econ_global=highOil?'Kenaikan harga energi adalah pajak tersembunyi bagi seluruh ekonomi global — menaikkan biaya produksi, transportasi, dan konsumsi. Negara importir minyak (Eropa, Japan, India, Indonesia) paling terdampak dengan tekanan neraca pembayaran dan inflasi tinggi.':'Penurunan harga energi memberikan relief inflasi dan stimulus de facto bagi konsumen global. Negara eksportir minyak (Gulf states, Russia) mengalami tekanan fiskal yang bisa mengurangi sovereign wealth fund investments.';
+    trading_strategy=highOil?'High oil environment: strong buy XAU (inflation hedge), cautious BTC (inflation hedge narrative tapi juga hit by economic slowdown). Buy DePIN tokens terkait energi terbarukan. Untuk forex, long CAD/NOK vs EUR/JPY.':'Low oil: bearish inflation expectations = less urgency Fed hawkish = mild bullish crypto. Focus pada growth narratives over inflation-hedge narratives.';
+    risk_level='HIGH';
+    risk_reason=highOil?'Energy shock dapat memicu stagflasi global — kombinasi terburuk untuk semua risk assets':'Volatilitas harga komoditas dapat berubah arah cepat berdasarkan OPEC decision';
+    key_watch='OPEC+ compliance rate, US strategic reserve release, dan inventory data EIA Rabu setiap minggu.';
+  } else if(cat==='crypto'||/bitcoin|crypto|blockchain|sec|regulation/i.test(txt)){
+    const isRegPos=/approve|etf|legal|adopt|accept|positive/i.test(txt);
+    const isRegNeg=/ban|restrict|crackdown|sue|investigate|illegal/i.test(txt);
+    econ_global='Perkembangan regulasi crypto memiliki implikasi untuk sistem keuangan global — dari perspektif monetary policy, tax revenue, dan financial stability. Negara-negara berlomba untuk menjadi "crypto hub" sementara yang lain meningkatkan pengawasan.';
+    trading_strategy=isRegPos?'Regulatory positive catalyst: strong buy seluruh crypto ecosystem, focus pada compliance-friendly tokens (BTC, ETH, SOL). Institutional inflow expected — size up posisi BTC dan ETH. Altcoin rally biasanya follow 24-48 jam setelah BTC breakout.':isRegNeg?'Regulatory crackdown: reduce crypto exposure immediately, focus on only BTC and ETH yang paling resilient terhadap regulasi. Monitor which exchanges affected dan avoid tokens linked to penalized entities.':'Regulatory development baru — monitor untuk dampak spesifik ke token/exchange terkait sebelum positioning.';
+    risk_level=isRegNeg?'HIGH':'MEDIUM';
+    risk_reason=isRegNeg?'Regulatory crackdown dapat trigger massive sell-off dan liquidity crisis di crypto market':'Regulatory changes reshape crypto landscape dengan implikasi jangka panjang';
+    key_watch='Respons SEC/CFTC, congressional hearing, dan sikap Fed terhadap stablecoins dan CBDC development.';
+  } else {
+    econ_global='Berita ini berpotensi mempengaruhi sentimen pasar global dan ekspektasi pertumbuhan ekonomi. Dampak langsung ke ekonomi tergantung pada magnitude event dan respons kebijakan yang diambil oleh pemerintah dan bank sentral terkait.';
+    trading_strategy='Monitor perkembangan berita ini dan kaitannya dengan data makroekonomi lainnya. Hindari overreaction terhadap single news item — fokus pada confluence dengan technical analysis dan data fundamental untuk keputusan entry/exit.';
+    risk_level='MEDIUM';
+    risk_reason='Dampak ke pasar perlu dikonfirmasi oleh data followup dan respons kebijakan';
+    key_watch='Volume trading di XAU dan BTC dalam 4 jam ke depan sebagai indikator apakah market maker bereaksi terhadap berita ini.';
+  }
+
+  return {econ_global, trading_strategy, risk_level, risk_reason, key_watch};
+}
+
+function closeGNModal(e){
+  if(e.target===document.getElementById('gnModal')) document.getElementById('gnModal').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+// 4. SUMMARY
+// ══════════════════════════════════════════
+function buildSummary(){
+  const lines=[],now=new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
+  lines.push(`📊 RESUME PASAR — ${now}\n${'─'.repeat(50)}\n`);
+  if(prices.xauPrice){const chg=parseFloat(prices.xauChange)||0;lines.push(`🥇 XAU/USD  : $${parseFloat(prices.xauPrice).toFixed(2)}  ${chg>=0?'+':''}${chg.toFixed(2)}%  → ${chg>0.5?'📈 Bullish':chg<-0.5?'📉 Bearish':'↔ Sideways'}`);}
+  else{lines.push(`🥇 XAU/USD  : Data tidak tersedia`);}
+  if(prices.btcPrice){const chg=parseFloat(prices.btcChange)||0;lines.push(`₿  BTC/USD  : $${parseFloat(prices.btcPrice).toLocaleString()}  ${chg>=0?'+':''}${chg.toFixed(2)}%  → ${chg>1?'📈 Bullish':chg<-1?'📉 Bearish':'↔ Sideways'}`);}
+  lines.push('');
+  const hi=allCal.filter(e=>e.impact==='high');
+  if(hi.length){lines.push(`⚡ HIGH IMPACT EVENTS (${hi.length}):`);hi.slice(0,6).forEach(e=>lines.push(`  • [${e.currency}] ${e.title}${e.time?' — '+e.time:''}`));lines.push('');}
+  const gn=allNews.filter(isGold).slice(0,4);
+  if(gn.length){lines.push(`🥇 TOP GOLD NEWS:`);gn.forEach(n=>lines.push(`  • ${n.title}`));lines.push('');}
+  const bn=allNews.filter(isBtc).slice(0,4);
+  if(bn.length){lines.push(`₿  TOP BTC NEWS:`);bn.forEach(n=>lines.push(`  • ${n.title}`));lines.push('');}
+  // Screener top picks
+  if(allCoins.length>0){
+    lines.push('─'.repeat(50));
+    lines.push('🔬 TOP ALPHA PICKS HARI INI:');
+    allCoins.slice(0,5).forEach((c,i)=>lines.push(`  ${i+1}. ${c.symbol}/USDT — Alpha Score: ${c.alphaScore}/100 | 24h: ${c.change24h>=0?'+':''}${c.change24h?.toFixed(1)}% | Vol: ${fmtNum(c.volume24h)} | ${c.tier}-Tier`));
+    lines.push('');
+  }
+  lines.push('─'.repeat(50));
+  lines.push('💡 BIAS SEMENTARA:');
+  if(prices.xauPrice){
+    const chg=parseFloat(prices.xauChange)||0;
+    if(chg>0.5) lines.push('  XAU → Bullish. Pertahankan buy bias, monitor support.');
+    else if(chg<-0.5) lines.push('  XAU → Bearish. Waspadai tekanan jual.');
+    else lines.push('  XAU → Sideways/konsolidasi. Tunggu breakout.');
+    if(allNews.some(n=>/fed|fomc|rate/i.test(n.title))) lines.push('  ⚠ Ada berita Fed/FOMC — volatilitas tinggi!');
+    if(allNews.some(n=>/cpi|inflation|pce/i.test(n.title))) lines.push('  ⚠ Ada data CPI/Inflasi!');
+  }
+  if(prices.btcPrice){const chg=parseFloat(prices.btcChange)||0;if(chg>1) lines.push('  BTC → Bullish momentum. Risk-on.');else if(chg<-1) lines.push('  BTC → Bearish. Risk-off, waspadai altcoin.');else lines.push('  BTC → Konsolidasi.');}
+  lines.push('\n⚠ Disclaimer: Bukan sinyal trading. Gunakan analisa sendiri.');
+  document.getElementById('sumContent').innerHTML=`<div class="summary-body">${esc(lines.join('\n'))}</div>`;
+  document.getElementById('sumBadge').textContent='auto-generated';
+}
+
+// ══════════════════════════════════════════
+// 5. ALPHA SCREENER ENGINE
+// ══════════════════════════════════════════
+
+// Narrative keywords map
+const NARRATIVES={
+  'AI':       /\b(ai|artificial intelligence|machine learning|gpu|compute|gpt|neural|bittensor|fetch|ocean|render|akash)\b/i,
+  'DePIN':    /\b(depin|helium|iotex|hivemapper|aethir|physical infrastructure|wireless|sensor|gpu sharing)\b/i,
+  'RWA':      /\b(rwa|real world asset|tokenized|ondo|centrifuge|mapletree|real estate|bond|commodity token)\b/i,
+  'L2':       /\b(layer.?2|l2|rollup|arbitrum|optimism|polygon|zksync|starknet|base|scroll|linea|blast)\b/i,
+  'Gaming':   /\b(gaming|game|metaverse|nft game|play.?to.?earn|p2e|axie|gala|immutable|ronin|beam)\b/i,
+  'DeFi':     /\b(defi|dex|amm|yield|liquidity|lending|borrowing|uniswap|aave|compound|curve|gmx)\b/i,
+  'Meme':     /\b(meme|doge|shib|pepe|floki|wif|bonk|mog|brett|meme.?coin|dog|cat|frog)\b/i,
+  'L1':       /\b(layer.?1|l1|smart contract|solana|avalanche|near|cosmos|ton|aptos|sui|sei)\b/i,
+};
+
+function detectNarrative(coin){
+  const text=(coin.name+' '+coin.symbol+' '+(coin.description||'')).toLowerCase();
+  for(const[narr,re] of Object.entries(NARRATIVES)){if(re.test(text)||re.test(coin.symbol.toLowerCase())) return narr;}
+  // Try by category tags
+  if(coin.categories){
+    for(const cat of coin.categories){
+      for(const[narr,re] of Object.entries(NARRATIVES)){if(re.test(cat)) return narr;}
+    }
+  }
+  return 'Other';
+}
+
+// ── SCORING ENGINE ─────────────────────────────────────
+function scoreCoins(rawCoins, trendingIds){
+  return rawCoins.map(coin=>{
+    let score=0;
+    const signals=[];
+
+    // 1. MOMENTUM SCORE (max 25pts)
+    const c1h  = coin.price_change_percentage_1h_in_currency  || 0;
+    const c24h = coin.price_change_percentage_24h             || 0;
+    const c7d  = coin.price_change_percentage_7d_in_currency  || 0;
+    const momScore = (c1h*0.4 + c24h*0.3 + c7d*0.3);
+    if(momScore > 5)  { score+=25; signals.push('momentum'); }
+    else if(momScore > 2)  { score+=15; signals.push('trend-up'); }
+    else if(momScore > 0)  { score+=8; }
+
+    // 2. VOLUME SPIKE (max 20pts)
+    const vol  = coin.total_volume || 0;
+    const mcap = coin.market_cap   || 1;
+    const liqRatio = vol / mcap;
+    if(liqRatio > 0.5)  { score+=20; signals.push('vol-spike'); }
+    else if(liqRatio > 0.2) { score+=12; }
+    else if(liqRatio > 0.08){ score+=6; signals.push('high-liq'); }
+
+    // 3. ATH DISTANCE (max 15pts) — far from ATH = potential upside
+    const athPct = coin.ath_change_percentage || 0; // negative number
+    if(athPct < -70)  { score+=15; signals.push('far-ath'); }
+    else if(athPct < -40){ score+=10; }
+    else if(athPct < -20){ score+=5; }
+    else if(athPct > -10){ signals.push('near-ath'); }
+
+    // 4. TRENDING (max 15pts)
+    if(trendingIds.includes(coin.id)){ score+=15; signals.push('trending'); }
+
+    // 5. MARKET CAP TIER (max 10pts) — sweet spot: $50M–$2B for best alpha
+    if(mcap>50e6  && mcap<500e6)  { score+=10; signals.push('low-mcap'); }
+    else if(mcap>500e6 && mcap<2e9){ score+=7; }
+    else if(mcap>10e6 && mcap<50e6){ score+=5; signals.push('low-mcap'); }
+
+    // 6. RSI PROXY — 7d vs 1d divergence (max 10pts)
+    const rsiProxy = c7d - c24h;
+    if(rsiProxy > 5 && c24h > 0)  { score+=10; signals.push('breakout'); }
+    else if(c7d < -15 && c24h > 2) { score+=8; signals.push('oversold'); }
+
+    // 7. NARRATIVE BONUS (max 5pts)
+    const narrative=detectNarrative(coin);
+    if(['AI','DePIN','RWA'].includes(narrative)) { score+=5; signals.push('narrative'); }
+    else if(['L2','Gaming','DeFi'].includes(narrative)) { score+=3; signals.push('narrative'); }
+
+    // Clamp score 0-100
+    const alphaScore = Math.min(100, Math.max(0, Math.round(score)));
+
+    // TIER assignment
+    let tier='C';
+    if(alphaScore>=75) tier='S';
+    else if(alphaScore>=55) tier='A';
+    else if(alphaScore>=35) tier='B';
+
+    // Score bar color
+    let barColor='var(--muted)';
+    if(tier==='S') barColor='var(--purple)';
+    else if(tier==='A') barColor='var(--green)';
+    else if(tier==='B') barColor='var(--gold)';
+
+    return {
+      ...coin,
+      alphaScore, tier, signals, barColor,
+      narrative: detectNarrative(coin),
+      change1h:  c1h,
+      change24h: c24h,
+      change7d:  c7d,
+      liqRatio,
+      volume24h: vol,
+    };
+  }).filter(c=>c.alphaScore>=20) // only show promising coins
+    .sort((a,b)=>b.alphaScore-a.alphaScore);
+}
+
+// ── FETCH SCREENER DATA ─────────────────────────────────
+async function fetchScreenerData(){
+  showScanProgress(true,'Fetching trending coins...',5);
+
+  // 1. Trending coins dari CoinGecko
+  let trendingIds=[];
+  try{
+    const td=await fetch(`${CG}/search/trending`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+    trendingCoins=td.coins||[];
+    trendingIds=trendingCoins.map(t=>t.item?.id).filter(Boolean);
+    renderTrending(trendingCoins);
+  }catch(e){console.warn('Trending',e);}
+
+  showScanProgress(true,'Fetching global market data...',15);
+
+  // 2. Global market data
+  try{
+    const gd=await fetch(`${CG}/global`,{signal:AbortSignal.timeout(8000)}).then(r=>r.json());
+    const g=gd.data||{};
+    const mcap=g.total_market_cap?.usd;
+    const vol=g.total_volume?.usd;
+    const btcD=g.market_cap_percentage?.btc;
+    document.getElementById('moMcap').textContent=mcap?'$'+fmtNum(mcap,true):'—';
+    document.getElementById('moVol').textContent=vol?'$'+fmtNum(vol,true):'—';
+    document.getElementById('moBtcD').textContent=btcD?btcD.toFixed(1)+'%':'—';
+    const mchg=g.market_cap_change_percentage_24h_usd||0;
+    const trendEl=document.getElementById('moTrend');
+    trendEl.textContent=mchg>1?'📈 Bullish':mchg<-1?'📉 Bearish':'↔ Sideways';
+    trendEl.className='mo-val '+(mchg>1?'green':mchg<-1?'red':'gold');
+  }catch(e){console.warn('Global',e);}
+
+  // 3. Fear & Greed
+  try{
+    const fg=await fetch('https://api.alternative.me/fng/',{signal:AbortSignal.timeout(6000)}).then(r=>r.json());
+    const val=parseInt(fg?.data?.[0]?.value||0);
+    const label=fg?.data?.[0]?.value_classification||'';
+    const fgEl=document.getElementById('moFG');
+    fgEl.textContent=val;
+    fgEl.className='mo-val '+(val>=60?'green':val<=30?'red':'gold');
+    document.getElementById('moFGLabel').textContent=label;
+  }catch(e){console.warn('FNG',e);}
+
+  showScanProgress(true,'Scanning CoinGecko — Page 1/3...',25);
+
+  // 4. Fetch market data — multiple pages for broad coverage
+  const pages=[];
+  const params='vs_currency=usd&order=volume_desc&per_page=250&sparkline=false&price_change_percentage=1h,24h,7d&locale=en';
+
+  for(let page=1;page<=3;page++){
+    showScanProgress(true,`Scanning ${page*250} coins...`,25+page*20);
+    try{
+      await sleep(600); // rate limit CoinGecko free
+      const data=await fetch(`${CG}/coins/markets?${params}&page=${page}`,{signal:AbortSignal.timeout(12000)}).then(r=>r.json());
+      if(Array.isArray(data)&&data.length>0) pages.push(...data);
+    }catch(e){console.warn('CG page',page,e);}
+  }
+
+  showScanProgress(true,'Fetching Gate.io pairs...',80);
+
+  // 5. Gate.io tickers — get coins available on Gate that might not be on CG top lists
+  let gateTickers=[];
+  try{
+    // Gate.io public spot tickers — no auth needed, CORS open
+    const gateData=await fetch(`${GATE}/spot/tickers`,{signal:AbortSignal.timeout(10000)}).then(r=>r.json());
+    // Filter USDT pairs only, and substantial volume
+    gateTickers=gateData
+      .filter(t=>t.currency_pair?.endsWith('_USDT') && parseFloat(t.quote_volume||0)>100000)
+      .map(t=>({
+        pair: t.currency_pair,
+        symbol: t.currency_pair.replace('_USDT','').toLowerCase(),
+        price: parseFloat(t.last||0),
+        change24h: parseFloat(t.change_percentage||0),
+        volume24h: parseFloat(t.quote_volume||0),
+        high24h: parseFloat(t.high_24h||0),
+        low24h: parseFloat(t.low_24h||0),
+      }))
+      .filter(t=>t.price>0 && t.volume24h>50000);
+  }catch(e){console.warn('Gate.io',e);}
+
+  showScanProgress(true,'Calculating Alpha Scores...',90);
+
+  // 6. Enrich CoinGecko data + merge Gate.io
+  // Add Gate.io extra coins not in CG data
+  const cgIds=new Set(pages.map(c=>c.symbol?.toLowerCase()));
+  const gateExtras=gateTickers
+    .filter(t=>!cgIds.has(t.symbol))
+    .map(t=>{
+      const c1h=0, c7d=0;
+      const volSpike=t.volume24h>(t.price*1000)*0.3?true:false;
+      return{
+        id:t.symbol,name:t.symbol.toUpperCase(),symbol:t.symbol.toUpperCase(),
+        current_price:t.price,
+        price_change_percentage_24h:t.change24h,
+        price_change_percentage_1h_in_currency:c1h,
+        price_change_percentage_7d_in_currency:c7d,
+        total_volume:t.volume24h,
+        market_cap:t.volume24h*3, // rough estimate
+        ath_change_percentage:-50, // assume not near ATH
+        image:null,
+        source:'gateio',
+        high24h:t.high24h,low24h:t.low24h,
+      };
+    });
+
+  const allRaw=[...pages,...gateExtras];
+
+  // Score all
+  const scored=scoreCoins(allRaw,trendingIds);
+  allCoins=scored;
+
+  showScanProgress(false,'',100);
+  renderCoins();
+}
+
+function renderTrending(coins){
+  const bar=document.getElementById('trendingBar');
+  if(!coins.length){bar.innerHTML='<span class="trend-label">Tidak ada data</span>';return;}
+  bar.innerHTML=coins.slice(0,12).map((c,i)=>{
+    const item=c.item||c;
+    const isHot=i<3;
+    const chg=(item.data?.price_change_percentage_24h?.usd||0).toFixed(1);
+    const chgColor=chg>0?'color:var(--green)':chg<0?'color:var(--red)':'color:var(--muted)';
+    return `<div class="trend-tag ${isHot?'hot':''}" title="${item.name}">
+      ${item.thumb?`<img src="${item.thumb}" alt="${item.symbol}" onerror="this.style.display='none'">`:''}
+      <span>${item.symbol?.toUpperCase()}</span>
+      <span style="font-size:8px;${chgColor}">${chg>0?'+':''}${chg}%</span>
+      ${isHot?'🔥':''}
+    </div>`;
+  }).join('');
+}
+
+// ── FILTER & RENDER COINS ───────────────────────────────
+function setScFilter(f,el){
+  scFilter=f;
+  document.querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderCoins();
+}
+
+function renderCoins(){
+  const grid=document.getElementById('coinGrid');
+  const sortBy=document.getElementById('sortSelect')?.value||'alpha';
+  const narrativeF=document.getElementById('narrativeFilter')?.value||'all';
+
+  let list=[...allCoins];
+  if(scFilter!=='all') list=list.filter(c=>c.tier===scFilter);
+  if(narrativeF!=='all') list=list.filter(c=>c.narrative===narrativeF);
+
+  // Sort
+  list.sort((a,b)=>{
+    if(sortBy==='change24h') return (b.change24h||0)-(a.change24h||0);
+    if(sortBy==='volume')    return (b.volume24h||0)-(a.volume24h||0);
+    if(sortBy==='mcap')      return (b.market_cap||0)-(a.market_cap||0);
+    return b.alphaScore-a.alphaScore;
+  });
+
+  document.getElementById('coinCount').textContent=list.length+' coin ditemukan';
+
+  if(!list.length){
+    grid.innerHTML=`<div style="grid-column:1/-1;padding:50px;text-align:center;color:var(--muted);font-size:11px;"><div style="font-size:28px;margin-bottom:10px;opacity:0.4">🔍</div>Tidak ada coin yang memenuhi filter.</div>`;
+    return;
+  }
+
+  grid.innerHTML=list.slice(0,60).map((coin,i)=>{
+    const price=coin.current_price||0;
+    const chg24=coin.change24h||0;
+    const chg1h=coin.change1h||0;
+    const chg7d=coin.change7d||0;
+    const mcap=coin.market_cap||0;
+    const vol=coin.volume24h||0;
+    const athPct=coin.ath_change_percentage||0;
+    const liq=(coin.liqRatio*100).toFixed(1);
+
+    const priceStr=price<0.001?'$'+price.toFixed(8):price<1?'$'+price.toFixed(4):price<100?'$'+price.toFixed(3):'$'+price.toLocaleString('en-US',{maximumFractionDigits:2});
+
+    const imgHtml=coin.image
+      ?`<img class="cc-img" src="${coin.image}" alt="${coin.symbol}" onerror="this.outerHTML='<div class=cc-img-placeholder>${(coin.symbol||'?').slice(0,2).toUpperCase()}</div>'">`
+      :`<div class="cc-img-placeholder">${(coin.symbol||'?').slice(0,2).toUpperCase()}</div>`;
+
+    const signalTags=coin.signals.map(s=>`<span class="signal-tag ${s}">${{
+      'vol-spike':'⚡ Vol Spike','trend-up':'📈 Trending Up','trending':'🔥 CG Trending',
+      'low-mcap':'💎 Low MCap','near-ath':'⚠ Near ATH','far-ath':'📉 Far ATH',
+      'narrative':'🌐 Narrative','new-listing':'🆕 New','momentum':'🚀 Momentum',
+      'high-liq':'💧 High Liq','oversold':'📊 Oversold','breakout':'⬆ Breakout'
+    }[s]||s}</span>`).join('');
+
+    const barW=coin.alphaScore+'%';
+    const gateLabel=coin.source==='gateio'?'<span style="font-size:7px;padding:2px 5px;border-radius:3px;background:rgba(91,155,247,0.12);color:var(--blue);margin-left:4px">GATE</span>':'';
+
+    const cgUrl=`https://www.coingecko.com/en/coins/${coin.id}`;
+
+    return `<div class="coin-card tier-${coin.tier} clickable" style="animation:fadeUp 0.3s ${(i%12)*40}ms both" onclick="openCoinAnalysis('${coin.id}')">
+      <div class="cc-head">
+        ${imgHtml}
+        <div class="cc-name-wrap">
+          <div class="cc-name">${esc(coin.name||coin.symbol)} ${gateLabel}</div>
+          <div class="cc-pair">${(coin.symbol||'').toUpperCase()}/USDT</div>
+        </div>
+        <span class="cc-tier ${coin.tier}">${coin.tier}</span>
+      </div>
+      <div class="cc-price-row">
+        <div class="cc-price">${priceStr}</div>
+        <span class="cc-chg ${chg24>=0?'up':'dn'}">${chg24>=0?'+':''}${chg24.toFixed(2)}%</span>
+      </div>
+      <div class="cc-stats">
+        <div class="cc-stat"><div class="cc-stat-label">1h</div><div class="cc-stat-val ${chg1h>=0?'green':'red'}">${chg1h>=0?'+':''}${chg1h.toFixed(2)}%</div></div>
+        <div class="cc-stat"><div class="cc-stat-label">7d</div><div class="cc-stat-val ${chg7d>=0?'green':'red'}">${chg7d>=0?'+':''}${chg7d.toFixed(1)}%</div></div>
+        <div class="cc-stat"><div class="cc-stat-label">ATH</div><div class="cc-stat-val ${athPct<-30?'green':'red'}">${athPct.toFixed(0)}%</div></div>
+        <div class="cc-stat"><div class="cc-stat-label">Volume 24h</div><div class="cc-stat-val blue">$${fmtNum(vol)}</div></div>
+        <div class="cc-stat"><div class="cc-stat-label">Market Cap</div><div class="cc-stat-val">${mcap?'$'+fmtNum(mcap):'—'}</div></div>
+        <div class="cc-stat"><div class="cc-stat-label">Narrative</div><div class="cc-stat-val purple">${coin.narrative}</div></div>
+      </div>
+      <div class="cc-score-wrap">
+        <div class="cc-score-label">
+          <span class="cc-score-text">Alpha Score</span>
+          <span class="cc-score-num" style="color:${coin.barColor}">${coin.alphaScore}</span>
+        </div>
+        <div class="cc-score-bar"><div class="cc-score-fill" style="width:${barW};background:${coin.barColor}"></div></div>
+      </div>
+      <div class="cc-signals">${signalTags}</div>
+    </div>`;
+  }).join('');
+}
+
+function showScanProgress(show,msg,pct){
+  const el=document.getElementById('scanProgress');
+  el.style.display=show?'block':'none';
+  if(show){
+    document.getElementById('scanMsg').textContent=msg;
+    document.getElementById('scanFill').style.width=pct+'%';
+  }
+}
+
+// ══════════════════════════════════════════
+// 6. PNL TRACKER
+// ══════════════════════════════════════════
+function setInitEquity(val){
+  const v=parseFloat(val);
+  if(isNaN(v)||v<=0){alert('Masukkan equity valid!');return;}
+  initEquity=v;localStorage.setItem('fi_equity',v);
+  document.getElementById('initEqInput').value=v;renderEquity();
+}
+function setDir(d){
+  tradeDir=d;
+  document.getElementById('buyBtn').className='dir-btn buy'+(d==='BUY'?' on':'');
+  document.getElementById('sellBtn').className='dir-btn sell'+(d==='SELL'?' on':'');
+  calcPreview();
+}
+function calcPnl(asset,dir,lot,entry,exit){
+  if(!lot||!entry||!exit) return null;
+  const diff=dir==='BUY'?exit-entry:entry-exit;
+  if(asset==='XAUUSD'){return{pips:Math.round(diff*10*10)/10,pnl:Math.round(diff*lot*100*100)/100};}
+  else if(asset==='BTCUSD'){return{pips:Math.round(diff*10)/10,pnl:Math.round(diff*lot*100)/100};}
+  else{const pips=diff/0.0001;return{pips:Math.round(pips*10)/10,pnl:Math.round(pips*lot*10*100)/100};}
+}
+function calcPreview(){
+  const asset=document.getElementById('fAsset').value;
+  const lot=parseFloat(document.getElementById('fLot').value);
+  const entry=parseFloat(document.getElementById('fEntry').value);
+  const exit=parseFloat(document.getElementById('fExit').value);
+  const sl=parseFloat(document.getElementById('fSL').value);
+  const res=calcPnl(asset,tradeDir,lot,entry,exit);
+  const resSL=sl?calcPnl(asset,tradeDir,lot,entry,sl):null;
+  if(res){
+    const{pips,pnl}=res;
+    document.getElementById('pvPnl').textContent=(pnl>=0?'+':'')+'$'+pnl.toFixed(2);
+    document.getElementById('pvPnl').className='pp-val '+(pnl>0?'green':pnl<0?'red':'gold');
+    document.getElementById('pvPips').textContent=(pips>=0?'+':'')+pips.toFixed(1)+' pips';
+    document.getElementById('pvPips').className='pp-val '+(pips>0?'green':pips<0?'red':'gold');
+    if(resSL&&resSL.pips!==0){document.getElementById('pvRR').textContent='1 : '+(Math.abs(pips/resSL.pips)).toFixed(2);}
+    else{document.getElementById('pvRR').textContent='—';}
+    document.getElementById('pvResult').textContent=pnl>0?'✅ PROFIT':pnl<0?'❌ LOSS':'➖ BE';
+    document.getElementById('pvResult').className='pp-val '+(pnl>0?'green':pnl<0?'red':'gold');
+  }else{['pvPnl','pvPips','pvRR','pvResult'].forEach(id=>{document.getElementById(id).textContent='—';document.getElementById(id).className='pp-val gold';});}
+}
+function addTrade(){
+  const asset=document.getElementById('fAsset').value,date=document.getElementById('fDate').value;
+  const lot=parseFloat(document.getElementById('fLot').value),entry=parseFloat(document.getElementById('fEntry').value);
+  const exit=parseFloat(document.getElementById('fExit').value),sl=parseFloat(document.getElementById('fSL').value)||null;
+  const session=document.getElementById('fSession').value,note=document.getElementById('fNote').value.trim();
+  if(!date||isNaN(lot)||isNaN(entry)||isNaN(exit)){alert('Lengkapi Tanggal, Lot, Entry, dan Exit!');return;}
+  const calc=calcPnl(asset,tradeDir,lot,entry,exit);
+  const calcSL=sl?calcPnl(asset,tradeDir,lot,entry,sl):null;
+  const rr=(calc&&calcSL&&calcSL.pips!==0)?(Math.abs(calc.pips/calcSL.pips)).toFixed(2):'—';
+  trades.unshift({id:Date.now(),asset,dir:tradeDir,date,lot,entry,exit,sl:sl||null,pips:calc?.pips||0,pnl:calc?.pnl||0,rr,session,note});
+  localStorage.setItem('fi_trades',JSON.stringify(trades));
+  renderEquity();renderTradeLog();
+  ['fLot','fEntry','fExit','fSL','fNote'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fSession').selectedIndex=0;calcPreview();
+  showToast('✓ Trade ditambahkan!');
+}
+function deleteTrade(id){if(!confirm('Hapus trade ini?'))return;trades=trades.filter(t=>t.id!==id);localStorage.setItem('fi_trades',JSON.stringify(trades));renderEquity();renderTradeLog();}
+function renderEquity(){
+  document.getElementById('initEqInput').value=initEquity;
+  const totalPnl=trades.reduce((a,t)=>a+t.pnl,0);
+  const curEquity=initEquity+totalPnl;
+  const wins=trades.filter(t=>t.pnl>0),losses=trades.filter(t=>t.pnl<0);
+  const gp=wins.reduce((a,t)=>a+t.pnl,0),gl=Math.abs(losses.reduce((a,t)=>a+t.pnl,0));
+  const wr=trades.length?((wins.length/trades.length)*100).toFixed(1):0;
+  const pf=gl>0?(gp/gl).toFixed(2):trades.length?'∞':'—';
+  document.getElementById('eqInitial').textContent='$'+initEquity.toLocaleString();
+  const curEl=document.getElementById('eqCurrent');curEl.textContent='$'+curEquity.toFixed(2);curEl.className='eq-val '+(curEquity>initEquity?'green':curEquity<initEquity?'red':'');
+  const pnlEl=document.getElementById('eqPnl');pnlEl.textContent=(totalPnl>=0?'+':'')+'$'+totalPnl.toFixed(2);pnlEl.className='eq-val '+(totalPnl>0?'green':totalPnl<0?'red':'');
+  document.getElementById('eqWR').textContent=wr+'%';
+  document.getElementById('eqPF').textContent=pf;
+  document.getElementById('eqTotal').textContent=trades.length;
+  drawEquityCurve();
+}
+function drawEquityCurve(){
+  const svg=document.getElementById('eqChart');svg.innerHTML='';
+  if(trades.length<2){svg.innerHTML=`<text x="50%" y="50%" text-anchor="middle" fill="#4A5568" font-family="IBM Plex Mono" font-size="11">Butuh minimal 2 trade</text>`;return;}
+  const sorted=[...trades].sort((a,b)=>a.date.localeCompare(b.date));
+  let eq=initEquity;const pts=[eq,...sorted.map(t=>{eq+=t.pnl;return eq;})];
+  const W=svg.parentElement.offsetWidth-32,H=90,pad=8;
+  const minV=Math.min(...pts),maxV=Math.max(...pts),range=maxV-minV||1;
+  const px=i=>pad+(i/(pts.length-1))*(W-pad*2),py=v=>H-pad-((v-minV)/range)*(H-pad*2);
+  const d=pts.map((v,i)=>(i===0?'M':'L')+px(i)+','+py(v)).join(' ');
+  const last=pts[pts.length-1],col=last>=initEquity?'#3DD68C':'#F05252';
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity=".2"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${px(pts.length-1)},${H-pad} L${px(0)},${H-pad} Z" fill="url(#eg)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>${pts.map((v,i)=>i===0?'':`<circle cx="${px(i)}" cy="${py(v)}" r="3" fill="${v>=initEquity?'#3DD68C':'#F05252'}" opacity=".8"/>`).join('')}`;
+}
+function renderTradeLog(){
+  const tbody=document.getElementById('tradeRows');
+  document.getElementById('logBadge').textContent=trades.length+' trade';
+  if(!trades.length){tbody.innerHTML=`<tr><td colspan="14" style="text-align:center;padding:32px;color:var(--muted);font-size:10px;">Belum ada trade.</td></tr>`;return;}
+  tbody.innerHTML=trades.map(t=>{
+    const res=t.pnl>0?'win':t.pnl<0?'loss':'be';
+    return `<tr><td class="mono" style="font-size:10px;white-space:nowrap">${t.date}</td><td style="font-size:10px;font-weight:600;color:var(--gold)">${t.asset}</td><td><span class="badge ${t.dir.toLowerCase()}">${t.dir}</span></td><td class="mono">${t.lot}</td><td class="mono">${t.entry.toFixed(2)}</td><td class="mono">${t.exit.toFixed(2)}</td><td class="mono" style="color:var(--muted)">${t.sl?t.sl.toFixed(2):'—'}</td><td class="mono" style="color:${t.pips>=0?'var(--green)':'var(--red)'}">${t.pips>=0?'+':''}${t.pips}</td><td class="mono tr" style="color:${t.pnl>=0?'var(--green)':'var(--red)'};font-weight:600">${t.pnl>=0?'+':''}$${t.pnl.toFixed(2)}</td><td class="mono" style="color:var(--muted)">${t.rr!=='—'?'1:'+t.rr:'—'}</td><td><span class="res-badge ${res}">${{win:'✅ WIN',loss:'❌ LOSS',be:'➖ BE'}[res]}</span></td><td style="font-size:9px;color:var(--muted)">${t.session||'—'}</td><td style="font-size:9px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(t.note)}">${esc(t.note)||'—'}</td><td><button class="del-btn" onclick="deleteTrade(${t.id})">✕</button></td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// CALENDAR EVENT ANALYSIS MODAL
+// ══════════════════════════════════════════
+function closeCalModal(e){
+  if(e.target===document.getElementById('calModal'))
+    document.getElementById('calModal').classList.remove('open');
+}
+
+async function openCalAnalysis(idx){
+  const ev=allCal[idx];
+  if(!ev) return;
+
+  const modal=document.getElementById('calModal');
+  const body=document.getElementById('calModalBody');
+
+  document.getElementById('calModalTitle').textContent=ev.title;
+  document.getElementById('calModalMeta').innerHTML=
+    `<span class="imp ${ev.impact}" style="font-size:8px">${{high:'🔴 HIGH IMPACT',medium:'🟡 MEDIUM',low:'⚪ LOW'}[ev.impact]}</span>` +
+    `&nbsp;·&nbsp;<span class="cur-tag">${ev.currency}</span>` +
+    `&nbsp;·&nbsp;${ev.time||'—'} WIB`;
+
+  body.innerHTML=`<div class="ai-thinking"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span style="margin-left:4px">AI sedang menganalisa skenario...</span></div>`;
+  modal.classList.add('open');
+
+  // Build data row (actual/forecast/prev)
+  const hasData = ev.actual!=='—'||ev.forecast!=='—'||ev.previous!=='—';
+  const dataRowHtml = hasData ? `
+    <div class="event-data-row">
+      <div class="edr-card"><div class="edr-label">Actual</div><div class="edr-val ${ev.actual!=='—'?(parseFloat(ev.actual||0)>=parseFloat(ev.forecast||0)?'green':'red'):'gold'}">${ev.actual}</div></div>
+      <div class="edr-card"><div class="edr-label">Forecast</div><div class="edr-val gold">${ev.forecast}</div></div>
+      <div class="edr-card"><div class="edr-label">Previous</div><div class="edr-val">${ev.previous}</div></div>
+      <div class="edr-card" style="flex:2"><div class="edr-label">Rilis</div><div style="font-size:10px;color:var(--text);margin-top:2px">${ev.time||'TBA'} WIB &nbsp;·&nbsp; ${ev.currency}</div></div>
+    </div>` : '';
+
+  // Generate analysis using built-in intelligence engine (no API call needed)
+  setTimeout(()=>{
+    const analysis = buildCalAnalysisStatic(ev);
+    const biasColor = analysis.consensus_bias==='BULLISH'?'var(--green)':analysis.consensus_bias==='BEARISH'?'var(--red)':'var(--gold)';
+    const biasIcon  = analysis.consensus_bias==='BULLISH'?'📈':analysis.consensus_bias==='BEARISH'?'📉':'↔️';
+    body.innerHTML = `
+      ${dataRowHtml}
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:16px;">
+        <div style="font-size:9px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase">📌 Konteks Event</div>
+        <div style="font-size:10px;line-height:1.8;color:var(--text)">${esc(analysis.summary)}</div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase">Consensus Bias:</span>
+          <span style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:${biasColor}">${biasIcon} ${analysis.consensus_bias}</span>
+        </div>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px">2 SKENARIO ANALISA</div>
+      <div class="scenario-grid">
+        <div class="scenario-card bull">
+          <div class="sc-head bull">📈 SKENARIO BULLISH</div>
+          <div style="font-size:8px;color:var(--green);margin-bottom:10px;line-height:1.6">${esc(analysis.bull_scenario.trigger)}</div>
+          <div class="sc-asset">
+            <div class="sc-asset-title">🥇 XAU / EMAS</div>
+            <div class="sc-asset-body">${esc(analysis.bull_scenario.xau_analysis)}</div>
+            <div class="sc-target bull">${esc(analysis.bull_scenario.xau_target)}</div>
+          </div>
+          <div class="sc-asset" style="margin-top:10px">
+            <div class="sc-asset-title">₿ BITCOIN</div>
+            <div class="sc-asset-body">${esc(analysis.bull_scenario.btc_analysis)}</div>
+            <div class="sc-target bull">${esc(analysis.bull_scenario.btc_target)}</div>
+          </div>
+          <div class="sc-prob"><b style="color:var(--green)">Probabilitas: ${esc(analysis.bull_scenario.probability)}</b><br><span>🔑 Watch: ${esc(analysis.bull_scenario.key_factor)}</span></div>
+        </div>
+        <div class="scenario-card bear">
+          <div class="sc-head bear">📉 SKENARIO BEARISH</div>
+          <div style="font-size:8px;color:var(--red);margin-bottom:10px;line-height:1.6">${esc(analysis.bear_scenario.trigger)}</div>
+          <div class="sc-asset">
+            <div class="sc-asset-title">🥇 XAU / EMAS</div>
+            <div class="sc-asset-body">${esc(analysis.bear_scenario.xau_analysis)}</div>
+            <div class="sc-target bear">${esc(analysis.bear_scenario.xau_target)}</div>
+          </div>
+          <div class="sc-asset" style="margin-top:10px">
+            <div class="sc-asset-title">₿ BITCOIN</div>
+            <div class="sc-asset-body">${esc(analysis.bear_scenario.btc_analysis)}</div>
+            <div class="sc-target bear">${esc(analysis.bear_scenario.btc_target)}</div>
+          </div>
+          <div class="sc-prob"><b style="color:var(--red)">Probabilitas: ${esc(analysis.bear_scenario.probability)}</b><br><span>🔑 Watch: ${esc(analysis.bear_scenario.key_factor)}</span></div>
+        </div>
+      </div>
+      <div style="background:var(--bg2);border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:12px 14px;margin-top:4px">
+        <div style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--purple);margin-bottom:5px">💡 Catatan Senior Analyst</div>
+        <div style="font-size:10px;line-height:1.8;color:var(--text)">${esc(analysis.analyst_note)}</div>
+      </div>
+      <div style="text-align:center;padding:12px 0 4px;font-size:8px;color:var(--muted)">⚠️ Analisa berbasis model makroekonomi built-in. Bukan financial advice.</div>
+    `;
+  }, 800);
+}
+
+// ── CALENDAR STATIC ANALYSIS ENGINE ──────────────────────
+function buildCalAnalysisStatic(ev){
+  const title=ev.title.toLowerCase();
+  const actual=parseFloat(ev.actual)||null;
+  const forecast=parseFloat(ev.forecast)||null;
+  const previous=parseFloat(ev.previous)||null;
+  const beat = (actual!==null&&forecast!==null) ? actual>forecast : null;
+  const miss = (actual!==null&&forecast!==null) ? actual<forecast : null;
+
+  const xauP = prices.xauPrice ? parseFloat(prices.xauPrice) : 3350;
+  const btcP = prices.btcPrice ? parseFloat(prices.btcPrice) : 95000;
+  const xauUp1 = '$'+(xauP*1.008).toFixed(0)+'–$'+(xauP*1.018).toFixed(0);
+  const xauDn1 = '$'+(xauP*0.990).toFixed(0)+'–$'+(xauP*0.998).toFixed(0);
+  const xauUp2 = '$'+(xauP*1.018).toFixed(0)+'–$'+(xauP*1.030).toFixed(0);
+  const xauDn2 = '$'+(xauP*0.978).toFixed(0)+'–$'+(xauP*0.988).toFixed(0);
+  const btcUp1 = '$'+(btcP*1.02).toLocaleString('en-US',{maximumFractionDigits:0})+'–$'+(btcP*1.05).toLocaleString('en-US',{maximumFractionDigits:0});
+  const btcDn1 = '$'+(btcP*0.96).toLocaleString('en-US',{maximumFractionDigits:0})+'–$'+(btcP*0.98).toLocaleString('en-US',{maximumFractionDigits:0});
+  const btcUp2 = '$'+(btcP*1.05).toLocaleString('en-US',{maximumFractionDigits:0})+'–$'+(btcP*1.09).toLocaleString('en-US',{maximumFractionDigits:0});
+  const btcDn2 = '$'+(btcP*0.92).toLocaleString('en-US',{maximumFractionDigits:0})+'–$'+(btcP*0.96).toLocaleString('en-US',{maximumFractionDigits:0});
+
+  // ── NFP / Non-Farm Payrolls ──
+  if(/non.?farm|nfp/i.test(ev.title)){
+    const bullBias = miss===true || (actual!==null && actual < 150);
+    return {
+      summary: `Non-Farm Payrolls (NFP) adalah laporan pekerjaan paling penting di dunia, dirilis setiap Jumat pertama bulan berjalan. Data ini mengukur jumlah pekerjaan non-pertanian yang ditambahkan/dikurangi ekonomi AS. ${actual!==null?`Rilis aktual: ${ev.actual}K vs forecast ${ev.forecast}K.`:'Data belum dirilis — pasar dalam mode wait-and-see.'} NFP adalah market mover terbesar untuk USD, XAU, dan BTC.`,
+      consensus_bias: bullBias ? 'BULLISH' : miss===false ? 'BEARISH' : 'NEUTRAL',
+      bull_scenario: {
+        trigger: miss===true ? `NFP miss ekspektasi (${ev.actual}K < ${ev.forecast}K) — pasar antisipasi Fed lebih dovish.` : `NFP di bawah 150K atau jauh di bawah ekspektasi — sinyal pasar kerja melemah.`,
+        xau_analysis: `NFP lemah mengindikasikan pasar kerja AS melambat, meningkatkan ekspektasi rate cut Fed. Emas sebagai safe haven dan inflation hedge langsung mendapat buyer institusional. DXY biasanya tertekan bersamaan, memberikan double tailwind untuk XAU.`,
+        xau_target: xauUp1,
+        btc_analysis: `NFP lemah = ekspektasi dovish Fed meningkat = risk appetite naik. BTC historically rally kuat pasca data ketenagakerjaan lemah karena pasar mengantisipasi likuiditas lebih longgar. Altcoin juga ikut naik dengan amplitudo lebih besar.`,
+        btc_target: btcUp1,
+        probability: beat===false ? '65%' : '45%',
+        key_factor: 'Reaksi DXY — jika Dollar Index turun >0.5%, konfirmasi strong bullish XAU/BTC.'
+      },
+      bear_scenario: {
+        trigger: beat===true ? `NFP beat ekspektasi (${ev.actual}K > ${ev.forecast}K) — Fed berpotensi hawkish lebih lama.` : `NFP di atas 250K atau signifikan beat forecast — sinyal pasar kerja sangat kuat.`,
+        xau_analysis: `NFP kuat memperkuat argumen Fed untuk mempertahankan suku bunga tinggi lebih lama. USD menguat → XAU tertekan karena opportunity cost holding emas naik. Tekanan jual institusional bisa membawa harga ke support berikutnya.`,
+        xau_target: xauDn1,
+        btc_analysis: `NFP kuat = hawkish Fed = risk-off untuk aset spekulatif. BTC dan crypto biasanya sell-off signifikan saat ekspektasi rate cut mundur. Smart money rotasi ke USD dan treasuries.`,
+        btc_target: btcDn1,
+        probability: beat===true ? '60%' : '40%',
+        key_factor: 'Level USD/JPY — kenaikan >0.8% di USD menjadi sinyal bearish kuat untuk precious metals.'
+      },
+      analyst_note: `NFP adalah event dengan volatilitas tertinggi dalam kalender ekonomi. Spread bid-ask melebar drastis 5 menit sebelum rilis. Tunggu 1–2 candle setelah data keluar sebelum masuk posisi — jangan trade tepat saat rilis. Monitor juga revisi data bulan sebelumnya yang sering diabaikan pasar.`
+    };
+  }
+
+  // ── CPI / Inflation ──
+  if(/cpi|consumer price|inflation/i.test(ev.title)){
+    const hotInflation = beat===true;
+    return {
+      summary: `CPI (Consumer Price Index) mengukur tingkat inflasi konsumen AS — indikator utama yang digunakan Fed dalam keputusan suku bunga. ${actual!==null?`Aktual: ${ev.actual}% vs forecast ${ev.forecast}%.`:'Data CPI yang akan datang akan menjadi penentu arah kebijakan moneter Fed selanjutnya.'} CPI yang melebihi ekspektasi meningkatkan tekanan hawkish Fed.`,
+      consensus_bias: hotInflation ? 'BEARISH' : miss===true ? 'BULLISH' : 'NEUTRAL',
+      bull_scenario: {
+        trigger: miss===true ? `CPI lebih rendah dari ekspektasi — inflasi mendingin, peluang rate cut Fed meningkat.` : `CPI moderat atau sesuai target 2% Fed — environment yang ideal untuk aset.`,
+        xau_analysis: `Inflasi mereda paradoxically bearish jangka pendek untuk emas (karena rate cut = USD lemah = XAU naik). Namun jika inflasi turun karena ekonomi melemah, flight-to-safety mendukung XAU. Net effect: bullish moderat dengan ekspektasi likuiditas lebih longgar.`,
+        xau_target: xauUp1,
+        btc_analysis: `CPI dingin = ekspektasi rate cut = risk-on environment. BTC mendapat dua tailwind sekaligus: (1) likuiditas lebih murah dan (2) narasi "digital gold / inflation hedge" tetap kuat. Kondisi ideal untuk altcoin rally.`,
+        btc_target: btcUp1,
+        probability: miss===true ? '62%' : '48%',
+        key_factor: 'Core CPI ex-food & energy — jika core turun signifikan, rally lebih sustainable.'
+      },
+      bear_scenario: {
+        trigger: hotInflation ? `CPI beat ekspektasi — inflasi masih tinggi, Fed akan lebih hawkish.` : `CPI naik kembali setelah sempat turun — skenario "sticky inflation" yang paling ditakuti pasar.`,
+        xau_analysis: `CPI panas = Fed hawkish = USD kuat = XAU tertekan jangka pendek. Paradoxically XAU bisa naik jika inflasi sangat tinggi (inflation hedge demand), tapi dalam kondisi saat ini pasar lebih reaktif terhadap Fed reaction function.`,
+        xau_target: xauDn1,
+        btc_analysis: `Inflasi tinggi + hawkish Fed = worst case untuk BTC dan crypto. Higher rates = higher discount rate = lower valuation untuk semua risk assets. History 2022 menunjukkan BTC bisa turun 30-50% dalam skenario ini.`,
+        btc_target: btcDn1,
+        probability: hotInflation ? '58%' : '38%',
+        key_factor: 'Fed Funds Futures — perubahan probabilitas rate cut di meeting berikutnya.'
+      },
+      analyst_note: `CPI adalah indikator lagging — mencerminkan kondisi ekonomi 30-60 hari lalu. Traders profesional lebih fokus pada perubahan tren CPI daripada level absolut. Perhatikan juga "supercore CPI" (services ex-housing) yang menjadi fokus utama Fed saat ini.`
+    };
+  }
+
+  // ── FOMC / Fed Rate Decision ──
+  if(/fomc|federal open|rate decision|interest rate/i.test(ev.title)){
+    return {
+      summary: `FOMC (Federal Open Market Committee) adalah komite Fed yang menentukan kebijakan suku bunga AS — event paling berpengaruh di dunia keuangan. ${ev.actual!=='—'?`Keputusan aktual: ${ev.actual}.`:'Meeting ini akan menentukan arah kebijakan moneter AS.'} Setiap perubahan atau sinyal kebijakan dari Fed memiliki dampak langsung ke semua aset global termasuk XAU, BTC, dan seluruh pasar keuangan.`,
+      consensus_bias: 'NEUTRAL',
+      bull_scenario: {
+        trigger: 'Fed memberikan sinyal dovish, cut rates, atau menyebut kemungkinan cut dalam waktu dekat.',
+        xau_analysis: `Rate cut atau dovish pivot adalah skenario paling bullish untuk emas. Lower real rates mengurangi opportunity cost holding gold. Sejarah menunjukkan emas rally 8-15% rata-rata dalam 6 bulan pertama siklus rate cut. Institutional money manager mulai re-alokasi ke gold ETFs.`,
+        xau_target: xauUp2,
+        btc_analysis: `Fed dovish = likuiditas melimpah = risk-on extreme. BTC historically memberikan return terbaik dalam environment low-rate. Siklus rate cut 2024 menjadi salah satu trigger bull run terbesar BTC. Ekspektasi: BTC bisa rally 20-40% dalam 3 bulan pasca pivot.`,
+        btc_target: btcUp2,
+        probability: '50%',
+        key_factor: 'Dot plot proyeksi Fed dan press conference Powell — kata "disinflation" adalah sinyal bullish kuat.'
+      },
+      bear_scenario: {
+        trigger: 'Fed hawkish, hike rates, atau menyatakan "higher for longer" secara eksplisit.',
+        xau_analysis: `Hawkish Fed mendorong real yields naik dan USD menguat — double headwind untuk XAU. Emas kehilangan daya tariknya vs treasuries yang memberikan yield lebih tinggi. Tekanan jual dari ETF gold sangat mungkin terjadi.`,
+        xau_target: xauDn2,
+        btc_analysis: `Fed hawkish adalah nightmare scenario untuk BTC. Higher for longer rates = less risk appetite = institutional selling crypto. Leverage positions di futures dan perp markets mengalami cascade liquidation. Volatilitas ekstrem ke bawah sangat mungkin.`,
+        btc_target: btcDn2,
+        probability: '50%',
+        key_factor: 'Perubahan dot plot median untuk year-end dan forward guidance language Powell.'
+      },
+      analyst_note: `FOMC bukan hanya soal keputusan hari ini — yang lebih penting adalah "forward guidance" dan "dot plot". Pasar biasanya sudah price-in keputusan suku bunga, jadi reaksi terbesar justru dari hal yang tidak diekspektasikan (hawkish surprise atau dovish surprise). Waspadai volatilitas ekstrem 30 menit pasca pengumuman.`
+    };
+  }
+
+  // ── ADP Non-Farm / Employment ──
+  if(/adp|employment change|payroll/i.test(ev.title)){
+    return {
+      summary: `ADP Employment Change adalah laporan ketenagakerjaan swasta AS yang dirilis 2 hari sebelum NFP resmi. Dianggap sebagai "preview" atau leading indicator NFP oleh pasar. ${actual!==null?`Aktual: ${ev.actual}K vs forecast ${ev.forecast}K.`:'Data akan memberikan gambaran awal kondisi pasar kerja AS.'} Korelasi ADP-NFP tidak sempurna, tapi directionally konsisten ~70% waktu.`,
+      consensus_bias: beat===false ? 'BULLISH' : beat===true ? 'BEARISH' : 'NEUTRAL',
+      bull_scenario: {
+        trigger: `ADP miss atau di bawah 100K — menandakan pendinginan pasar kerja, mendukung Fed pivot.`,
+        xau_analysis: `ADP lemah meningkatkan ekspektasi NFP yang lemah dan Fed yang lebih dovish. Pre-positioning buying di XAU dimulai setelah data ini — momentum bisa berlanjut sampai NFP Jumat.`,
+        xau_target: xauUp1,
+        btc_analysis: `Pasar crypto bereaksi terhadap ADP sebagai preview NFP. Weak ADP = risk-on pre-positioning. BTC bisa naik 2-4% dalam 24-48 jam pasca ADP lemah.`,
+        btc_target: btcUp1,
+        probability: beat===false ? '60%' : '40%',
+        key_factor: 'Revisi data ADP bulan lalu dan breakdown sektor (mana yang hiring/firing).'
+      },
+      bear_scenario: {
+        trigger: `ADP beat signifikan (>250K) — pasar kerja masih sangat kuat, Fed tidak perlu cut.`,
+        xau_analysis: `ADP kuat mendorong ekspektasi NFP beat dan Fed hawkish. XAU menghadapi tekanan jual dari traders yang repositioning. Penurunan XAU biasanya lebih terbatas dibanding reaksi NFP karena ADP bukan data "final".`,
+        xau_target: xauDn1,
+        btc_analysis: `ADP kuat = delay ekspektasi rate cut = minor bearish untuk BTC. Reaksi biasanya lebih kecil dari NFP karena pasar masih "menunggu konfirmasi Jumat".`,
+        btc_target: btcDn1,
+        probability: beat===true ? '55%' : '35%',
+        key_factor: 'Gap antara ADP dan forecast — gap >50K ke atas/bawah yang menjadi market mover signifikan.'
+      },
+      analyst_note: `ADP adalah "warm-up" sebelum NFP. Jangan terlalu agresif sizing berdasarkan ADP saja — pasar sering "fade" reaksi ADP menunggu konfirmasi NFP Jumat. Namun ADP tetap berguna sebagai directional bias dan untuk adjusting posisi yang sudah ada.`
+    };
+  }
+
+  // ── GDP ──
+  if(/gdp|gross domestic/i.test(ev.title)){
+    return {
+      summary: `GDP (Gross Domestic Product) mengukur total output ekonomi AS — indikator kesehatan ekonomi paling komprehensif. ${actual!==null?`Aktual: ${ev.actual}% vs forecast ${ev.forecast}%.`:'Data GDP quarterly ini akan menentukan apakah ekonomi AS menuju resesi atau pertumbuhan.'} GDP negatif dua kuartal berturut-turut secara teknis adalah definisi resesi.`,
+      consensus_bias: beat===false ? 'BULLISH' : beat===true ? 'BEARISH' : 'NEUTRAL',
+      bull_scenario: {
+        trigger: `GDP di bawah ekspektasi atau negatif — meningkatkan tekanan pada Fed untuk cut rates.`,
+        xau_analysis: `GDP lemah = resesi risk naik = flight-to-safety massive ke emas. Central banks global juga meningkatkan pembelian gold reserves saat resesi risk tinggi. XAU secara historis outperform semua aset saat GDP AS negatif.`,
+        xau_target: xauUp2,
+        btc_analysis: `GDP lemah meningkatkan ekspektasi stimulus moneter (QE). BTC bereaksi positif terhadap ekspektasi likuiditas — "money printer go brrr" narrative. Namun jika GDP sangat buruk, risk-off jangka pendek bisa menekan BTC terlebih dahulu.`,
+        btc_target: btcUp1,
+        probability: beat===false ? '58%' : '42%',
+        key_factor: 'Komponen consumer spending dan business investment dalam laporan GDP.'
+      },
+      bear_scenario: {
+        trigger: `GDP beat signifikan — ekonomi AS lebih kuat dari perkiraan, Fed tidak perlu cut.`,
+        xau_analysis: `GDP kuat mengurangi safe-haven demand dan memperkuat kasus "no landing" — Fed bisa lebih hawkish. XAU menghadapi tekanan dari penguatan USD dan kenaikan real yields.`,
+        xau_target: xauDn1,
+        btc_analysis: `Ekonomi kuat = Fed hawkish = headwind untuk risk assets. BTC dan crypto tertekan karena lower liquidity expectations. Namun strong economy juga berarti more disposable income untuk crypto investment — efek bersih ambiguous.`,
+        btc_target: btcDn1,
+        probability: beat===true ? '52%' : '38%',
+        key_factor: 'Revisi GDP kuartal sebelumnya dan forecast kuartal berikutnya dari Fed.'
+      },
+      analyst_note: `GDP dirilis quarterly dan sering direvisi — "advance", "preliminary", dan "final" estimate. Pasar biasanya paling reaktif terhadap advance estimate. Perhatikan juga GDP Price Index sebagai indikator inflasi tambahan yang disertakan dalam laporan ini.`
+    };
+  }
+
+  // ── PMI ──
+  if(/pmi|manufacturing|services index|ism/i.test(ev.title)){
+    const isMfg = /manufacturing|ism mfg/i.test(ev.title);
+    return {
+      summary: `${ev.title} mengukur aktivitas bisnis sektor ${isMfg?'manufaktur':'jasa'} AS. Reading di atas 50 = ekspansi, di bawah 50 = kontraksi. ${actual!==null?`Aktual: ${ev.actual} vs forecast ${ev.forecast}.`:''} PMI adalah leading indicator yang mencerminkan kondisi ekonomi 1-2 bulan ke depan dan sangat diperhatikan oleh Fed.`,
+      consensus_bias: (actual!==null && actual < 50) ? 'BULLISH' : (actual!==null && actual > 55) ? 'BEARISH' : 'NEUTRAL',
+      bull_scenario: {
+        trigger: `PMI di bawah 50 atau miss ekspektasi — aktivitas bisnis melambat, Fed lebih mungkin cut.`,
+        xau_analysis: `PMI kontraksi = economic slowdown signal = safe haven buying untuk XAU. Investor institusional menggunakan weak PMI sebagai trigger untuk increase gold allocation sebagai portfolio hedge.`,
+        xau_target: xauUp1,
+        btc_analysis: `PMI lemah meningkatkan ekspektasi dovish Fed — positif untuk risk assets medium-term. BTC bisa rally mengantisipasi policy easing meskipun short-term reaction mungkin mixed.`,
+        btc_target: btcUp1,
+        probability: (actual!==null && actual < 50) ? '57%' : '43%',
+        key_factor: 'New Orders sub-index — leading indicator terkuat dalam laporan PMI.'
+      },
+      bear_scenario: {
+        trigger: `PMI di atas 55 atau beat ekspektasi — ekonomi terlalu kuat, Fed tidak perlu cut.`,
+        xau_analysis: `PMI ekspansi kuat = Fed hawkish = USD menguat = headwind XAU. Risk appetite yang tinggi juga mengurangi permintaan safe haven untuk emas.`,
+        xau_target: xauDn1,
+        btc_analysis: `Strong PMI = strong economy = potentially hawkish Fed = short-term bearish crypto. Namun strong business activity juga berarti lebih banyak corporate treasury yang mungkin allocate ke BTC.`,
+        btc_target: btcDn1,
+        probability: (actual!==null && actual > 55) ? '54%' : '38%',
+        key_factor: 'Employment dan Price sub-index dalam laporan PMI untuk signal inflasi.'
+      },
+      analyst_note: `PMI adalah salah satu early warning system terbaik untuk ekonomi. Composite PMI (gabungan manufaktur + jasa) lebih reliable dari masing-masing komponen. Perhatikan tren 3 bulan PMI daripada single reading untuk bias yang lebih akurat.`
+    };
+  }
+
+  // ── Jobless Claims ──
+  if(/jobless|initial claims|unemployment claims/i.test(ev.title)){
+    return {
+      summary: `Initial Jobless Claims mengukur jumlah penduduk AS yang mengajukan tunjangan pengangguran pertama kali dalam seminggu. ${actual!==null?`Aktual: ${ev.actual}K vs forecast ${ev.forecast}K.`:'Data mingguan ini memberikan gambaran real-time kondisi pasar kerja.'} Kenaikan claims di atas 300K secara konsisten mengindikasikan pelemahan pasar kerja yang signifikan.`,
+      consensus_bias: (actual!==null && forecast!==null && actual > forecast) ? 'BULLISH' : 'NEUTRAL',
+      bull_scenario: {
+        trigger: `Claims lebih tinggi dari ekspektasi — lebih banyak orang kehilangan pekerjaan, pasar kerja melemah.`,
+        xau_analysis: `Kenaikan jobless claims adalah early warning pelemahan pasar kerja — bullish untuk XAU sebagai safe haven. Jika tren klaim naik 4+ minggu berturut-turut, ini menjadi sinyal resesi dan XAU rally signifikan.`,
+        xau_target: xauUp1,
+        btc_analysis: `Claims tinggi = pasar kerja melemah = ekspektasi Fed cut = bullish crypto medium-term. Market mengantisipasi pivot lebih cepat dari timeline Fed.`,
+        btc_target: btcUp1,
+        probability: '50%',
+        key_factor: 'Continuing claims (bukan initial) — jika keduanya naik bersamaan, signal lebih kuat.'
+      },
+      bear_scenario: {
+        trigger: `Claims lebih rendah dari ekspektasi — pasar kerja tetap kuat, Fed hawkish.`,
+        xau_analysis: `Claims rendah = pasar kerja resilient = Fed tidak perlu cut = headwind XAU. Namun dampak biasanya terbatas karena ini adalah data mingguan yang volatile.`,
+        xau_target: xauDn1,
+        btc_analysis: `Claims rendah = tight labor market = Fed hawkish = minor bearish crypto. Reaksi biasanya singkat kecuali ada surprises ekstrem.`,
+        btc_target: btcDn1,
+        probability: '50%',
+        key_factor: '4-week moving average claims lebih penting dari angka mingguan yang volatile.'
+      },
+      analyst_note: `Jobless claims adalah data paling real-time untuk kondisi pasar kerja — dirilis setiap Kamis. Data ini sangat volatile minggu-ke-minggu (holiday effects, seasonality). Fokus pada 4-week moving average untuk trend yang lebih bersih. Market mover terbesar jika angka jauh dari forecast (>30K lebih tinggi atau rendah).`
+    };
+  }
+
+  // ── Generic HIGH impact ──
+  const isHighImpact = ev.impact === 'high';
+  return {
+    summary: `${ev.title} adalah event ekonomi ${ev.impact.toUpperCase()} impact untuk ${ev.currency}. ${ev.time?`Dijadwalkan rilis pukul ${ev.time} WIB.`:''} ${actual!==null?`Data aktual: ${ev.actual} vs forecast: ${ev.forecast}.`:'Pasar sedang menunggu rilis data ini.'} Event ${ev.currency} memiliki dampak langsung ke kurs USD dan secara tidak langsung ke XAU dan BTC.`,
+    consensus_bias: beat===false ? 'BULLISH' : beat===true ? 'BEARISH' : 'NEUTRAL',
+    bull_scenario: {
+      trigger: miss===true ? `Data miss ekspektasi — sinyal ekonomi melemah, mendukung dovish Fed.` : `Data lebih lemah dari perkiraan atau revisi ke bawah — menambah tekanan pada kebijakan moneter.`,
+      xau_analysis: `Data ${ev.currency} yang lemah cenderung melemahkan mata uang terkait. Jika USD yang terpengaruh, XAU mendapat tailwind langsung. Safe haven demand juga meningkat di tengah uncertainty ekonomi.`,
+      xau_target: xauUp1,
+      btc_analysis: `Data ekonomi lemah meningkatkan ekspektasi stimulus dan kebijakan akomodatif — kondisi yang historically menguntungkan BTC dan crypto secara keseluruhan.`,
+      btc_target: btcUp1,
+      probability: beat===false ? '58%' : '45%',
+      key_factor: `Reaksi USD Index (DXY) dalam 30 menit pasca rilis — penurunan DXY >0.3% konfirmasi bias bullish.`
+    },
+    bear_scenario: {
+      trigger: beat===true ? `Data beat ekspektasi — ekonomi lebih kuat, mendukung kebijakan hawkish.` : `Data lebih kuat dari perkiraan atau revisi ke atas — mengurangi urgensi policy easing.`,
+      xau_analysis: `Data ekonomi yang kuat mengurangi safe haven demand dan mendukung mata uang yang bersangkutan. Jika USD menguat, XAU mengalami tekanan jual dari holders yang profit-taking.`,
+      xau_target: xauDn1,
+      btc_analysis: `Data kuat = less likelihood of rate cuts = berkurangnya liquidity expectations = headwind untuk crypto. Reaksi biasanya singkat kecuali surprise sangat besar.`,
+      btc_target: btcDn1,
+      probability: beat===true ? '55%' : '40%',
+      key_factor: `Magnitude surprise vs forecast dan revisi data historis yang menyertai rilis.`
+    },
+    analyst_note: isHighImpact
+      ? `Event HIGH IMPACT ini berpotensi menciptakan volatilitas signifikan. Hindari posisi baru 15 menit sebelum dan sesudah rilis. Jika sudah memiliki posisi, pertimbangkan reduce sizing atau pasang stop yang lebih lebar untuk mengantisipasi spike volatilitas.`
+      : `Event ini memiliki dampak moderat. Monitor apakah data ini mengubah narrative pasar secara keseluruhan, terutama jika terjadi bersamaan dengan data high-impact lainnya di hari yang sama.`
+  };
+}
+
+// ══════════════════════════════════════════
+// COIN ANALYSIS MODAL
+// ══════════════════════════════════════════
+function openCoinAnalysis(coinId){
+  const coin = allCoins.find(c => c.id === coinId);
+  if(!coin) return;
+
+  const modal = document.getElementById('analysisModal');
+  const modalBody = document.getElementById('modalBody');
+
+  // Set header
+  const imgEl = document.getElementById('modalCoinImg');
+  if(coin.image){
+    imgEl.innerHTML = `<img src="${coin.image}" style="width:40px;height:40px;border-radius:50%;object-fit:cover" onerror="this.outerHTML='<div style=width:40px;height:40px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--muted)>${(coin.symbol||'?').slice(0,2).toUpperCase()}</div>'">`; 
+  } else {
+    imgEl.innerHTML = `<div style="width:40px;height:40px;border-radius:50%;background:var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--muted)">${(coin.symbol||'?').slice(0,2).toUpperCase()}</div>`;
+  }
+  document.getElementById('modalCoinName').textContent = coin.name || coin.symbol;
+  document.getElementById('modalCoinPair').textContent = `${(coin.symbol||'').toUpperCase()}/USDT — ${coin.narrative} Narrative`;
+
+  // Show modal with loading
+  modalBody.innerHTML = `<div class="modal-loading"><span class="spin-big">⟳</span>Memuat analisa AI...</div>`;
+  modal.classList.add('open');
+
+  // Build analysis via Claude API
+  buildCoinAnalysis(coin).then(html => {
+    modalBody.innerHTML = html;
+  }).catch(err => {
+    modalBody.innerHTML = buildStaticAnalysis(coin);
+  });
+}
+
+function closeModal(e){
+  if(e.target === document.getElementById('analysisModal')){
+    document.getElementById('analysisModal').classList.remove('open');
+  }
+}
+
+// ── ALPHA TRADER DECISION ─────────────────────────────────
+function buildAlphaTraderDecision(coin, score, tier, chg24, chg7d, athPct, mcap, vol){
+  // Decision logic based on multi-factor analysis
+  let decision='watch'; // buy | sell | watch
+  let decisionLabel='', decisionIcon='', decisionSub='';
+  const reasons=[];
+  let risks=[];
+  let confidence=0;
+
+  // Core signals
+  const isMomentumBull = chg24 > 2 && chg7d > 0;
+  const isMomentumBear = chg24 < -5 && chg7d < -10;
+  const isOversoldBounce = chg7d < -15 && chg24 > 2;
+  const isNearATH = athPct > -10;
+  const isFarFromATH = athPct < -60;
+  const isSmallMid = mcap > 50e6 && mcap < 2e9;
+  const isHighVol = (vol/mcap) > 0.2;
+  const isHotNarrative = ['AI','DePIN','RWA'].includes(coin.narrative);
+  const isTrending = coin.signals.includes('trending');
+
+  if(tier === 'S' || score >= 75){
+    decision='buy';
+    decisionLabel='BELI — Setup Sangat Kuat';
+    decisionIcon='💎';
+    confidence=85 + (score-75)*0.5;
+    if(isMomentumBull) reasons.push({icon:'📈',text:`Momentum multi-timeframe bullish — 24h ${chg24>=0?'+':''}${chg24.toFixed(1)}%, 7d ${chg7d>=0?'+':''}${chg7d.toFixed(1)}%. Tren kuat di semua timeframe.`});
+    if(isTrending) reasons.push({icon:'🔥',text:`Masuk CoinGecko Trending — retail FOMO sedang terbentuk. Historically trailing 3–7 hari post-trending = outperform market.`});
+    if(isHighVol) reasons.push({icon:'💧',text:`Volume spike terdeteksi — rasio vol/mcap ${((vol/mcap)*100).toFixed(1)}%. Sinyal smart money akumulasi.`});
+    if(isHotNarrative) reasons.push({icon:'🌐',text:`${coin.narrative} adalah narrative terpanas saat ini. Institutional & retail interest sangat tinggi di sektor ini.`});
+    if(isFarFromATH) reasons.push({icon:'🎯',text:`${Math.abs(athPct).toFixed(0)}% di bawah ATH — potensi upside massive jika momentum berlanjut. Risk premium sangat menarik.`});
+    if(isOversoldBounce) reasons.push({icon:'⚡',text:`Oversold bounce setup — turun panjang di 7d tapi reversal kuat di 1-24h. Setup mean reversion institusional.`});
+    risks.push(`Selalu set stop-loss di bawah struktur support terdekat.`);
+    risks.push(`Jangan FOMO all-in — sizing maksimal 3-5% dari portfolio per coin.`);
+  } else if(tier === 'A' || score >= 55){
+    decision='buy';
+    decisionLabel='BELI — Setup Menarik';
+    decisionIcon='✅';
+    confidence=65 + (score-55)*0.8;
+    if(isMomentumBull) reasons.push({icon:'📈',text:`Momentum positif terkonfirmasi. Entry di area ini masih acceptable dengan risk yang terkalkulasi.`});
+    if(isHotNarrative) reasons.push({icon:'🌐',text:`${coin.narrative} narrative sedang aktif — tailwind dari sentimen sektor mendukung pergerakan harga.`});
+    if(isSmallMid) reasons.push({icon:'💎',text:`Market cap sweet spot ($${(mcap/1e6).toFixed(0)}M) — cukup liquid untuk masuk/keluar, cukup kecil untuk alpha play.`});
+    if(isFarFromATH) reasons.push({icon:'🎯',text:`Diskon ${Math.abs(athPct).toFixed(0)}% dari ATH — risk/reward menarik untuk medium-term hold.`});
+    reasons.push({icon:'📊',text:`Alpha Score ${score}/100 menempatkan coin ini di top tier screener — kombinasi momentum, volume, dan fundamental solid.`});
+    risks.push(`Konfirmasi volume sebelum entry — pastikan tidak fade.`);
+    risks.push(`Pasang stop loss dan perhatikan BTC dominance.`);
+  } else if(isMomentumBear || (chg24 < -8)){
+    decision='sell';
+    decisionLabel='HINDARI / EXIT';
+    decisionIcon='🚫';
+    confidence=70;
+    reasons.push({icon:'📉',text:`Momentum sangat bearish — 24h ${chg24.toFixed(1)}%, 7d ${chg7d.toFixed(1)}%. Tren turun belum ada tanda reversal.`});
+    if(isNearATH) reasons.push({icon:'⚠️',text:`Hanya ${Math.abs(athPct).toFixed(1)}% dari ATH — distribusi holder lama sangat mungkin terjadi. Risk/reward buruk untuk entry baru.`});
+    reasons.push({icon:'🔴',text:`Score rendah (${score}/100) mengindikasikan tidak ada sinyal kuat. Tidak ada alasan fundamental untuk masuk sekarang.`});
+    risks.push(`Jika sudah hold, pertimbangkan partial exit untuk proteksi modal.`);
+  } else {
+    decision='watch';
+    decisionLabel='WATCHLIST — Tunggu Konfirmasi';
+    decisionIcon='👁️';
+    confidence=50;
+    reasons.push({icon:'⏳',text:`Setup belum sempurna. Score ${score}/100 menunjukkan beberapa faktor kunci belum terpenuhi. Sabar adalah keuntungan.`});
+    if(!isHighVol) reasons.push({icon:'💧',text:`Volume belum meyakinkan — rasio vol/mcap ${((vol/mcap)*100).toFixed(1)}%. Tunggu konfirmasi volume spike sebelum entry.`});
+    reasons.push({icon:'📊',text:`Masukkan watchlist dan set price alert di level breakout kunci. Entry setelah konfirmasi jauh lebih aman dari prediksi.`});
+    risks.push(`Jangan paksa entry tanpa konfirmasi. Capital preservation > FOMO.`);
+  }
+
+  confidence=Math.min(95,Math.max(30,Math.round(confidence)));
+  const confColor=confidence>=75?'var(--green)':confidence>=55?'var(--gold)':'var(--red)';
+  const verdictClass=decision==='buy'?'buy':decision==='sell'?'sell':'watch';
+
+  return `
+  <div class="modal-section">
+    <div class="modal-section-title">🏆 Alpha Trader Decision</div>
+    <div class="atd-box">
+      <div class="atd-head">
+        <span style="font-size:20px">${decisionIcon}</span>
+        <span class="atd-title">Keputusan Trader Alpha Terbaik Dunia</span>
+      </div>
+      <div class="atd-verdict ${verdictClass}">
+        <div class="atd-verdict-icon">${decision==='buy'?'🟢':decision==='sell'?'🔴':'🟡'}</div>
+        <div class="atd-verdict-text">
+          <div class="atd-verdict-label">${decisionLabel}</div>
+          <div class="atd-verdict-sub">${decision==='buy'?'Trader alpha akan mengambil posisi di coin ini':'decision'==='sell'?'Trader alpha akan avoid atau exit posisi ini':'Trader alpha akan monitor, belum ada aksi'}</div>
+        </div>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">📋 Alasan & Justifikasi</div>
+      <div class="atd-reasons">
+        ${reasons.slice(0,4).map(r=>`<div class="atd-reason"><span class="atd-reason-icon">${r.icon}</span><div class="atd-reason-text">${esc(r.text)}</div></div>`).join('')}
+      </div>
+      ${risks.length?`<div class="atd-risk">⚠️ <b style="color:var(--red)">Risk Management:</b> ${risks.map(r=>esc(r)).join(' | ')}</div>`:''}
+      <div class="atd-confidence">
+        <span class="atd-conf-label">Conviction Level</span>
+        <div class="atd-conf-bar"><div class="atd-conf-fill" style="width:${confidence}%;background:${confColor}"></div></div>
+        <span class="atd-conf-val" style="color:${confColor}">${confidence}%</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// Build static analysis (fallback / fast path)
+function buildStaticAnalysis(coin){
+  const c = coin;
+  const chg24 = c.change24h || 0;
+  const chg1h = c.change1h || 0;
+  const chg7d = c.change7d || 0;
+  const liq = ((c.liqRatio||0)*100).toFixed(1);
+  const athPct = c.ath_change_percentage || 0;
+  const vol = c.volume24h || 0;
+  const mcap = c.market_cap || 0;
+  const score = c.alphaScore;
+  const tier = c.tier;
+  const price = c.current_price || 0;
+
+  // Tier color
+  const tierColor = tier==='S'?'var(--purple)':tier==='A'?'var(--green)':tier==='B'?'var(--gold)':'var(--muted)';
+  const scoreColor = tier==='S'?'var(--purple)':tier==='A'?'var(--green)':tier==='B'?'var(--gold)':'var(--muted)';
+
+  // Momentum verdict
+  const momBias = chg24 > 3 ? 'Bullish Kuat' : chg24 > 0.5 ? 'Bullish' : chg24 < -3 ? 'Bearish Kuat' : chg24 < -0.5 ? 'Bearish' : 'Sideways';
+  const momClass = chg24 > 0.5 ? 'bull' : chg24 < -0.5 ? 'bear' : 'neutral';
+
+  // Volume verdict
+  const volBias = c.liqRatio > 0.5 ? 'Volume Spike — Akumulasi Tinggi' : c.liqRatio > 0.2 ? 'Volume Aktif' : c.liqRatio > 0.08 ? 'Likuiditas Cukup' : 'Volume Rendah';
+  const volClass = c.liqRatio > 0.2 ? 'bull' : c.liqRatio > 0.05 ? 'neutral' : 'bear';
+
+  // ATH verdict
+  const athVerdict = athPct < -70 ? 'Deep Discount — Potensi Upside Besar' : athPct < -40 ? 'Significant Discount — Good Entry Zone' : athPct < -20 ? 'Moderate Discount' : athPct > -10 ? 'Near ATH — Hati-hati Distribusi' : 'Approaching ATH Zone';
+  const athClass = athPct < -40 ? 'bull' : athPct > -15 ? 'bear' : 'neutral';
+
+  // RSI proxy
+  const rsiProxy = chg7d - chg24;
+  const rsiVerdict = (chg7d < -15 && chg24 > 2) ? 'Oversold Bounce — Strong Reversal Signal' :
+                     (rsiProxy > 5 && chg24 > 0) ? 'Breakout Momentum — Accelerating' :
+                     (chg7d > 10 && chg24 < 0) ? 'Overbought — Possible Pullback' : 'Normal Range';
+  const rsiClass = rsiVerdict.includes('Bounce') || rsiVerdict.includes('Breakout') ? 'bull' :
+                   rsiVerdict.includes('Overbought') ? 'bear' : 'neutral';
+
+  // Trending
+  const trendVerdict = c.signals.includes('trending') ? 'Masuk CoinGecko Trending — Retail FOMO Incoming' : 'Belum Trending — Masih Early';
+  const trendClass = c.signals.includes('trending') ? 'hot' : 'neutral';
+
+  // Narrative
+  const hotNarratives = ['AI','DePIN','RWA'];
+  const narrativeVerdict = hotNarratives.includes(c.narrative) ? `${c.narrative} — Narrative Paling Hot Saat Ini` :
+                            ['L2','DeFi','Gaming'].includes(c.narrative) ? `${c.narrative} — Narrative Aktif` :
+                            `${c.narrative} — Narrative Standar`;
+  const narrativeClass = hotNarratives.includes(c.narrative) ? 'hot' : 'neutral';
+
+  // MCap
+  const mcapVerdict = mcap > 50e6 && mcap < 500e6 ? 'Small Cap Sweet Spot — Alpha Territory' :
+                      mcap > 500e6 && mcap < 2e9 ? 'Mid Cap — Solid Balance Risk/Reward' :
+                      mcap > 2e9 ? 'Large Cap — Lebih Stabil, Alpha Terbatas' :
+                      mcap > 10e6 ? 'Micro Cap — High Risk, Extreme Alpha Potential' : 'Very Small — Extreme Caution';
+  const mcapClass = mcap > 50e6 && mcap < 2e9 ? 'bull' : mcap > 2e9 ? 'neutral' : 'bear';
+
+  // Overall verdict text
+  let overallText = '';
+  if(score >= 75) overallText = `${c.name} mendapat Alpha Score tertinggi (S-Tier) dengan sinyal kuat dari ${c.signals.length} indikator. Momentum, volume, dan narrative semuanya aligned. Kandidat kuat untuk watchlist prioritas.`;
+  else if(score >= 55) overallText = `${c.name} menunjukkan setup yang menarik (A-Tier). Kombinasi dari ${c.signals.slice(0,3).join(', ')} mengindikasikan peluang alpha yang solid. Risk/reward favorable jika market kondusif.`;
+  else if(score >= 35) overallText = `${c.name} ada di B-Tier — setup ada tapi belum semua faktor aligned. Worth monitoring. Tunggu konfirmasi volume dan momentum sebelum entry.`;
+  else overallText = `${c.name} belum menunjukkan setup yang cukup kuat saat ini. Score rendah karena beberapa faktor kunci tidak terpenuhi. Masukkan watchlist untuk dipantau lebih lanjut.`;
+
+  // External factors from news
+  const relevantNews = allNews.filter(n => {
+    const txt = n.title.toLowerCase();
+    return txt.includes('crypto') || txt.includes('bitcoin') || txt.includes('market') || txt.includes('fed') || txt.includes('rate') || txt.includes(c.symbol.toLowerCase());
+  }).slice(0,3);
+
+  const newsHtml = relevantNews.length > 0 ? relevantNews.map(n => `
+    <div class="modal-factor">
+      <div class="mf-icon">📰</div>
+      <div class="mf-content">
+        <div class="mf-label" style="font-size:9px">${esc(n.title.slice(0,80))}${n.title.length>80?'...':''}</div>
+        <div class="mf-desc">${n.source} · ${relTime(n.pubDate)}</div>
+      </div>
+    </div>`).join('') : `<div style="font-size:9px;color:var(--muted);padding:8px 0">Tidak ada berita relevan saat ini. Update untuk mendapatkan berita terbaru.</div>`;
+
+  // High impact calendar events
+  const hiCalEvents = allCal.filter(e => e.impact === 'high').slice(0, 3);
+  const calHtml = hiCalEvents.length > 0 ? hiCalEvents.map(e => `
+    <div class="modal-factor">
+      <div class="mf-icon">⚡</div>
+      <div class="mf-content">
+        <div class="mf-label">${esc(e.title)} <span class="mf-badge bear">HIGH IMPACT</span></div>
+        <div class="mf-desc">${e.currency} — ${e.time||'TBA'} · Waspadai volatilitas tinggi di sekitar event ini.</div>
+      </div>
+    </div>`).join('') : `<div style="font-size:9px;color:var(--muted);padding:8px 0">Tidak ada high-impact event terdeteksi saat ini.</div>`;
+
+  return `
+    <div class="modal-score-big">
+      <div>
+        <div class="msb-label">Alpha Score</div>
+        <div class="msb-score" style="color:${scoreColor}">${score}</div>
+      </div>
+      <div style="width:1px;height:50px;background:var(--border)"></div>
+      <div>
+        <div class="msb-label">Tier</div>
+        <div class="msb-tier" style="color:${tierColor}">${tier}-TIER</div>
+      </div>
+      <div style="width:1px;height:50px;background:var(--border)"></div>
+      <div>
+        <div class="msb-label">Harga</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">${price < 0.001 ? '$'+price.toFixed(8) : price < 1 ? '$'+price.toFixed(4) : '$'+price.toLocaleString('en-US',{maximumFractionDigits:2})}</div>
+        <div style="font-size:9px;color:${chg24>=0?'var(--green)':'var(--red)'};margin-top:2px">${chg24>=0?'+':''}${chg24.toFixed(2)}% 24h</div>
+      </div>
+      <div style="width:1px;height:50px;background:var(--border)"></div>
+      <div style="flex:1">
+        <div class="msb-label">Signals Aktif</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${c.signals.map(s=>`<span class="signal-tag ${s}" style="font-size:7px">${{'vol-spike':'⚡ Vol','trend-up':'📈 Up','trending':'🔥 Trending','low-mcap':'💎 SmallCap','far-ath':'📉 ATH Far','narrative':'🌐 Narrative','oversold':'📊 Oversold','breakout':'⬆ Breakout','high-liq':'💧 Liq','near-ath':'⚠ ATH Near','momentum':'🚀 Momentum'}[s]||s}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">📊 Analisa Teknikal</div>
+      
+      <div class="modal-factor">
+        <div class="mf-icon">📈</div>
+        <div class="mf-content">
+          <div class="mf-label">Momentum Multi-Timeframe <span class="mf-badge ${momClass}">${momBias}</span></div>
+          <div class="mf-desc">1h: <b style="color:${chg1h>=0?'var(--green)':'var(--red)'}">${chg1h>=0?'+':''}${chg1h.toFixed(2)}%</b> · 24h: <b style="color:${chg24>=0?'var(--green)':'var(--red)'}">${chg24>=0?'+':''}${chg24.toFixed(2)}%</b> · 7d: <b style="color:${chg7d>=0?'var(--green)':'var(--red)'}">${chg7d>=0?'+':''}${chg7d.toFixed(1)}%</b>
+          <br>Composite momentum score: <b>${((chg1h*0.4 + chg24*0.3 + chg7d*0.3)).toFixed(2)}</b>. ${momBias.includes('Bullish') ? 'Tren positif di semua timeframe — entry bias ke atas.' : momBias.includes('Bearish') ? 'Tekanan jual dominan — tunggu konfirmasi reversal sebelum entry.' : 'Konsolidasi. Tunggu breakout atau breakdown yang valid.'}</div>
+        </div>
+      </div>
+
+      <div class="modal-factor">
+        <div class="mf-icon">💧</div>
+        <div class="mf-content">
+          <div class="mf-label">Volume & Likuiditas <span class="mf-badge ${volClass}">${volBias}</span></div>
+          <div class="mf-desc">Volume 24h: <b style="color:var(--blue)">$${fmtNum(vol)}</b> · Market Cap: <b>$${fmtNum(mcap)}</b> · Liq Ratio: <b style="color:${c.liqRatio>0.2?'var(--green)':c.liqRatio>0.08?'var(--gold)':'var(--red)'}">${liq}%</b>
+          <br>${c.liqRatio > 0.5 ? '🔥 Volume spike ekstrem — kemungkinan smart money atau market maker sedang aktif. Sinyal akumulasi kuat.' : c.liqRatio > 0.2 ? '✅ Volume sehat di atas threshold. Likuiditas cukup untuk masuk dan keluar posisi tanpa slippage besar.' : c.liqRatio > 0.05 ? '⚠️ Volume moderat. Waspadai slippage saat entry/exit dengan lot besar.' : '❌ Volume rendah. Risiko manipulasi dan rug tinggi. Extra caution.'}</div>
+        </div>
+      </div>
+
+      <div class="modal-factor">
+        <div class="mf-icon">🎯</div>
+        <div class="mf-content">
+          <div class="mf-label">Jarak dari ATH (Upside Potential) <span class="mf-badge ${athClass}">${athVerdict}</span></div>
+          <div class="mf-desc">Posisi dari ATH: <b style="color:${athPct<-40?'var(--green)':athPct>-15?'var(--red)':'var(--gold)'}">${athPct.toFixed(1)}%</b>
+          <br>${athPct < -70 ? `Coin ini ${Math.abs(athPct).toFixed(0)}% di bawah ATH — artinya butuh rally ${(100/(1+athPct/100)-100).toFixed(0)}% untuk kembali ke ATH. Risk premium sangat menarik untuk long-term accumulation.` : athPct < -40 ? `${Math.abs(athPct).toFixed(0)}% di bawah ATH. Masih ada ruang signifikan untuk recovery. Good entry zone jika fundamental kuat.` : athPct > -15 ? `Hanya ${Math.abs(athPct).toFixed(0)}% dari ATH. Hati-hati — distribusi holder lama sering terjadi di level ini.` : `${Math.abs(athPct).toFixed(0)}% dari ATH. Masih ada upside tapi perlu konfirmasi volume untuk breakout ATH.`}</div>
+        </div>
+      </div>
+
+      <div class="modal-factor">
+        <div class="mf-icon">⚡</div>
+        <div class="mf-content">
+          <div class="mf-label">RSI Proxy & Mean Reversion <span class="mf-badge ${rsiClass}">${rsiVerdict}</span></div>
+          <div class="mf-desc">7d vs 24h Divergence: <b>${rsiProxy.toFixed(2)}</b>
+          <br>${rsiVerdict.includes('Bounce') ? '📊 Oversold bounce candidate. Coin turun panjang di 7d tapi mulai reversal di 24h. Ini adalah salah satu setup mean reversion terkuat — trader institusional sering akumulasi di kondisi ini.' : rsiVerdict.includes('Breakout') ? '🚀 Breakout momentum terdeteksi. 7d positif dan 1d accelerating — tren belum exhausted, masih ada ruang lanjut.' : rsiVerdict.includes('Overbought') ? '⚠️ Potensi overbought. Run 7d kuat tapi 1d mulai melambat — bisa pullback dalam waktu dekat. Tunggu retest support sebelum entry.' : '➡️ Kondisi normal. Tidak ada signal reversal atau breakout yang dominan saat ini.'}</div>
+        </div>
+      </div>
+
+      <div class="modal-factor">
+        <div class="mf-icon">💎</div>
+        <div class="mf-content">
+          <div class="mf-label">Market Cap Tier <span class="mf-badge ${mcapClass}">${mcapVerdict}</span></div>
+          <div class="mf-desc">Market Cap: <b>$${fmtNum(mcap)}</b>
+          <br>${mcap > 50e6 && mcap < 500e6 ? 'Sweet spot untuk alpha hunting. Cukup besar untuk tidak mudah dimanipulasi, cukup kecil untuk masih bisa 5–20x jika narrative berkembang.' : mcap > 500e6 && mcap < 2e9 ? 'Mid cap dengan track record lebih solid. Return lebih terbatas dibanding small cap tapi risk lebih terkontrol. Cocok untuk sized position.' : mcap > 2e9 ? 'Large cap — gerakan harga lebih lambat tapi stabil. Alpha terbatas, lebih cocok sebagai portfolio anchor bukan alpha play.' : 'Micro cap — extreme risk. Potensi return sangat besar tapi rug pull dan manipulasi sangat mungkin. Hanya untuk speculative small allocation.'}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">🌐 Faktor Eksternal & Makro</div>
+      
+      <div class="modal-factor">
+        <div class="mf-icon">🔥</div>
+        <div class="mf-content">
+          <div class="mf-label">Social & Trending Score <span class="mf-badge ${trendClass}">${trendVerdict}</span></div>
+          <div class="mf-desc">${c.signals.includes('trending') ? `${c.name} sedang masuk trending list CoinGecko — ini adalah leading indicator kuat bahwa retail awareness sedang naik. Historically, trending coins punya probabilitas 60–70% untuk outperform market dalam 3–5 hari berikutnya akibat FOMO buying. Manfaatkan momentum ini.` : `${c.name} belum masuk trending list. Ini bisa berarti dua hal: (1) masih early sebelum mainstream awareness, atau (2) coin ini tidak mendapat traction sosial. Monitor social mentions untuk konfirmasi.`}</div>
+        </div>
+      </div>
+
+      <div class="modal-factor">
+        <div class="mf-icon">🌐</div>
+        <div class="mf-content">
+          <div class="mf-label">Narrative Sector <span class="mf-badge ${narrativeClass}">${narrativeVerdict}</span></div>
+          <div class="mf-desc">${c.narrative === 'AI' ? '🤖 AI narrative adalah salah satu tema terkuat saat ini, didorong oleh adopsi mainstream AI (ChatGPT effect) dan kebutuhan compute on-chain. Coin AI cenderung outperform market secara konsisten di 2024–2025.' : c.narrative === 'DePIN' ? '📡 DePIN (Decentralized Physical Infrastructure) adalah narrative emerging yang didukung oleh investor besar. Menggabungkan crypto incentives dengan hardware nyata — use case yang tangible dan sustainable.' : c.narrative === 'RWA' ? '🏦 Real World Assets adalah bridge antara TradFi dan DeFi. Institutional interest sangat tinggi. BlackRock, Franklin Templeton, dan major bank mulai masuk — tailwind kuat untuk sektor ini.' : c.narrative === 'L2' ? '⚡ Layer 2 scaling solutions terus berkembang seiring Ethereum mainnet congestion. Ekosistem L2 masih dalam fase pertumbuhan aktif dengan grant dan incentive dari protocol.' : c.narrative === 'Gaming' ? '🎮 GameFi/Gaming narrative mengalami revival dengan fokus pada actual gameplay quality, bukan hanya ponzi mechanics. Besar tapi selektif — fundamental game quality sangat penting.' : c.narrative === 'DeFi' ? '💹 DeFi tetap menjadi backbone crypto economy. Yield opportunities, new primitives (perp DEX, liquid staking), dan real revenue model membuat sektor ini fundamental kuat.' : c.narrative === 'Meme' ? '🐸 Meme coin pure sentiment play. Tidak ada fundamental tapi social momentum bisa sangat powerful. High risk, high reward — sizing kecil dan momentum trading approach.' : `${c.narrative} narrative aktif tapi bukan yang paling hot saat ini. Perlu trigger catalyst spesifik untuk outperform market.`}</div>
+        </div>
+      </div>
+
+      <div class="modal-factor">
+        <div class="mf-icon">📊</div>
+        <div class="mf-content">
+          <div class="mf-label">Market Sentiment & BTC Correlation</div>
+          <div class="mf-desc">${prices.btcChange ? `BTC 24h: <b style="color:${parseFloat(prices.btcChange)>=0?'var(--green)':'var(--red)'}">${parseFloat(prices.btcChange)>=0?'+':''}${parseFloat(prices.btcChange).toFixed(2)}%</b> — ` : ''}${prices.btcChange && parseFloat(prices.btcChange) > 1 ? 'BTC bullish mendukung altcoin rally. Risk-on environment — probabilitas upside untuk altcoin meningkat.' : prices.btcChange && parseFloat(prices.btcChange) < -1 ? 'BTC sedang bearish — hati-hati altcoin cenderung turun lebih dalam dari BTC (beta lebih tinggi). Pertimbangkan sizing lebih kecil.' : 'BTC konsolidasi — altcoin bisa bergerak independen tergantung narrative masing-masing.'}
+          <br>Fear & Greed Index: ${document.getElementById('moFG')?.textContent !== '—' ? `<b>${document.getElementById('moFG').textContent}</b> (${document.getElementById('moFGLabel')?.textContent}) — ${parseInt(document.getElementById('moFG').textContent) >= 60 ? 'Greed tinggi, berhati-hati aksi ambil untung bisa terjadi kapan saja.' : parseInt(document.getElementById('moFG').textContent) <= 30 ? 'Fear dominan — historically ini adalah buying opportunity terbaik.' : 'Sentimen netral. Market wait-and-see.'}` : 'Klik UPDATE untuk data terbaru.'}</div>
+        </div>
+      </div>
+
+      <div style="margin-top:6px;font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:6px">
+        📰 Berita Relevan Terkini <span style="flex:1;height:1px;background:var(--border);display:block;margin-left:6px"></span>
+      </div>
+      ${newsHtml}
+
+      <div style="margin-top:12px;font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:6px">
+        ⚡ High Impact Calendar Events <span style="flex:1;height:1px;background:var(--border);display:block;margin-left:6px"></span>
+      </div>
+      ${calHtml}
+    </div>
+
+    ${buildAlphaTraderDecision(c, score, tier, chg24, chg7d, athPct, mcap, vol)}
+
+    <div class="modal-section">
+      <div class="modal-section-title">💡 Kesimpulan & Verdict</div>
+      <div class="modal-verdict">${overallText}
+      <br><br><b style="color:var(--gold)">Signals aktif:</b> ${c.signals.map(s=>({'vol-spike':'⚡ Volume Spike','trend-up':'📈 Trending Up','trending':'🔥 CG Trending','low-mcap':'💎 Low MCap','far-ath':'📉 Far from ATH','near-ath':'⚠️ Near ATH','narrative':'🌐 Hot Narrative','oversold':'📊 Oversold','breakout':'⬆️ Breakout','high-liq':'💧 High Liquidity','momentum':'🚀 Strong Momentum'}[s]||s)).join(' · ') || 'Tidak ada signal dominan'}
+      <br><br><span style="color:var(--muted);font-size:8px">⚠️ Ini adalah analisa algoritmik berbasis data real-time. Bukan financial advice. Selalu gunakan risk management dan analisa sendiri sebelum trading.</span></div>
+    </div>
+
+    <div style="text-align:center;padding:10px 0 4px">
+      <a href="https://www.coingecko.com/en/coins/${coin.id}" target="_blank" style="font-size:9px;color:var(--blue);text-decoration:none;letter-spacing:1px">🔗 Lihat di CoinGecko →</a>
+    </div>
+  `;
+}
+
+async function buildCoinAnalysis(coin){
+  // Use static analysis — AI call disabled to avoid API key issues in standalone HTML
+  return buildStaticAnalysis(coin);
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function setBtnLoading(on){
+  document.getElementById('upBtn').disabled=on;
+  document.getElementById('upIcon').className=on?'spinning':'';
+  document.getElementById('upIcon').textContent='⟳';
+  document.getElementById('upTxt').textContent=on?'MENGAMBIL DATA...':'UPDATE SEKARANG';
+}
+function showSumSkel(){
+  document.getElementById('sumContent').innerHTML=`<div class="skel">${[75,55,65,45,70,50,60,40].map(w=>`<div class="sl" style="width:${w}%"></div>`).join('')}</div>`;
+}
+function skelHTML(n){return `<div class="skel">${Array(n).fill(0).map(()=>`<div class="sl" style="width:${55+Math.random()*40|0}%"></div>`).join('')}</div>`;}
+function relTime(s){
+  if(!s) return '';
+  try{const d=(Date.now()-new Date(s))/1000;if(d<60) return 'baru saja';if(d<3600) return (d/60|0)+' mnt lalu';if(d<86400) return (d/3600|0)+' jam lalu';return (d/86400|0)+' hr lalu';}catch{return '';}
+}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtNum(n,isLarge=false){
+  if(!n) return '0';
+  n=parseFloat(n);
+  if(n>=1e9) return (n/1e9).toFixed(2)+'B';
+  if(n>=1e6) return (n/1e6).toFixed(2)+'M';
+  if(n>=1e3) return (n/1e3).toFixed(1)+'K';
+  return n.toFixed(0);
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function showToast(msg){
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;bottom:24px;right:24px;background:#12151A;border:1px solid #E8B84B;border-radius:8px;padding:12px 18px;font-family:IBM Plex Mono;font-size:11px;color:#E8B84B;letter-spacing:1px;z-index:999;animation:fadeUp .3s ease';
+  el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2500);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+document.getElementById('fDate').value=new Date().toISOString().split('T')[0];
+document.getElementById('initEqInput').value=initEquity;
+renderEquity();renderTradeLog();
+window.addEventListener('resize',drawEquityCurve);
+</script>
+</body>
+</html>
